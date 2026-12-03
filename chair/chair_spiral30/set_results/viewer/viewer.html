@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncertainty Set Viewer</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1b1b1a; --ink2: #5d5c58; --rule: #dedcd6; --accent: #2a78d6;
+  --scene: #fbfbfa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161615; --panel: #1f1f1d; --ink: #ecebe7; --ink2: #a3a29c; --rule: #34332f; --accent: #6aa5ec;
+    --scene: #121211;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161615; --panel: #1f1f1d; --ink: #ecebe7; --ink2: #a3a29c; --rule: #34332f; --accent: #6aa5ec;
+  --scene: #121211;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+  font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+#app { display: flex; height: 100%; }
+#panel { width: 300px; flex: none; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--rule);
+  padding: 14px 16px; }
+#view { flex: 1; position: relative; min-width: 0; }
+canvas { display: block; }
+h1 { font-size: 15px; margin: 0 0 2px; }
+.sub { color: var(--ink2); font-size: 12px; margin-bottom: 12px; }
+h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); margin: 16px 0 6px; }
+label { display: flex; align-items: center; gap: 7px; padding: 2px 0; cursor: pointer; }
+.sw { width: 12px; height: 12px; border-radius: 2px; flex: none; }
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { flex: 1; border: 0; background: transparent; color: var(--ink); padding: 6px 4px; font: inherit;
+  cursor: pointer; border-right: 1px solid var(--rule); }
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--accent); color: #fff; }
+#cams { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+#cams button { border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 4px;
+  padding: 3px 0; font: inherit; font-size: 12px; cursor: pointer; }
+#cams button.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+#cams button.miss { text-decoration: underline wavy #d6453d; }
+#info { margin-top: 10px; font-size: 12px; color: var(--ink2); min-height: 4em; }
+#info b { color: var(--ink); font-weight: 600; }
+.note { font-size: 11.5px; color: var(--ink2); margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 10px; }
+.btn { border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 6px; padding: 5px 10px;
+  font: inherit; cursor: pointer; }
+#err { display: none; padding: 20px; }
+@media (max-width: 700px) {
+  #app { flex-direction: column; }
+  #panel { width: 100%; max-height: 45%; border-right: 0; border-bottom: 1px solid var(--rule); }
+}
+</style>
+</head>
+<body>
+<div id="err">Could not load <code>viewer_data.js</code>. Run <code>python export_viewer_data.py</code> in this folder, then reload.</div>
+<div id="app">
+  <div id="panel">
+    <h1>Uncertainty set viewer</h1>
+    <div class="sub" id="scene"></div>
+
+    <h2>Sets</h2>
+    <div class="seg" id="mode">
+      <button data-m="none">none</button>
+      <button data-m="fixed" class="on">rotation fixed</button>
+      <button data-m="rot">rotation ±2°</button>
+    </div>
+    <label><input type="checkbox" id="cBox" checked> camera-centre boxes</label>
+    <label><input type="checkbox" id="cPoly" checked> camera-centre polytopes (where computed)</label>
+    <label><input type="checkbox" id="pBox" checked> 3D point boxes (500 sampled)</label>
+
+    <h2>Scene</h2>
+    <label><input type="checkbox" id="sCol" checked><span class="sw" style="background:#2a78d6"></span> COLMAP cameras</label>
+    <label><input type="checkbox" id="sGt" checked><span class="sw" style="background:#2e9e4a"></span> ground-truth cameras</label>
+    <label><input type="checkbox" id="sPts" checked> sparse point cloud</label>
+    <label><input type="checkbox" id="sGtp"><span class="sw" style="background:#2e9e4a"></span> ground-truth points (500 sampled)</label>
+    <label><input type="checkbox" id="sAx" checked> gauge axes (camera 22)</label>
+    <label style="margin-top:6px">min track length
+      <input type="range" id="minTrack" min="2" max="10" step="1" value="2" style="flex:1">
+      <b id="minTrackV">2</b></label>
+    <div class="sub" style="margin:0" id="trackInfo"></div>
+
+    <h2>Camera <span style="text-transform:none;letter-spacing:0">(click to select; wavy = GT outside its box)</span></h2>
+    <div id="cams"></div>
+    <div id="info">Select a camera to see its set.</div>
+    <div style="margin-top:10px;display:flex;gap:6px">
+      <button class="btn" id="fit">Fit view</button>
+      <button class="btn" id="focus">Focus camera</button>
+    </div>
+
+    <div class="note">
+      <span class="sw" style="display:inline-block;background:#eb6834;vertical-align:-1px"></span> set contains GT &nbsp;
+      <span class="sw" style="display:inline-block;background:#d6453d;vertical-align:-1px"></span> set misses GT<br>
+      Boxes and polytopes are outer approximations: every feasible solution lies inside, not every point inside is feasible.
+      Units: <span id="units"></span>. Frame: camera 22's axes at the origin, camera 20's centre at x = −1.
+      Drag to orbit, right-drag to pan, scroll to zoom.
+    </div>
+  </div>
+  <div id="view"></div>
+</div>
+
+<script src="viewer_data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  const D = window.VIEWER_DATA;
+  if (!D) { document.getElementById('err').style.display = 'block'; document.getElementById('app').style.display = 'none'; return; }
+
+  const COL = { colmap: 0x2a78d6, gt: 0x2e9e4a, set: 0xeb6834, miss: 0xd6453d, sel: 0xc81e8c };
+  const view = document.getElementById('view');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  view.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 200);
+  camera.up.set(0, -1, 0);                                   // gauge frame = OpenCV camera axes (y down)
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+
+  function bg() {
+    scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--scene').trim() || '#fbfbfa');
+  }
+  bg();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', bg);
+
+  document.getElementById('scene').textContent = D.scene;
+  document.getElementById('units').textContent = D.units;
+
+  // ---------- helpers
+  const v3 = a => new THREE.Vector3(a[0], a[1], a[2]);
+  function lines(pos, color, opacity) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity }));
+  }
+  const BOX_E = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
+  function boxEdges(lo, hi, out) {
+    const c = [];
+    for (let i = 0; i < 8; i++) c.push([i & 1 ? hi[0] : lo[0], i & 2 ? hi[1] : lo[1], i & 4 ? hi[2] : lo[2]]);
+    for (const [a, b] of BOX_E) out.push(...c[a], ...c[b]);
+  }
+  function frustum(cam, pose, depth) {
+    const R = pose.R, C = pose.C, [fx, fy] = cam.f, [cx, cy] = cam.c, [w, h] = cam.wh;
+    const cr = [[0, 0], [w, 0], [w, h], [0, h]].map(([u, v]) => {
+      const d = [(u - cx) / fx * depth, (v - cy) / fy * depth, depth];        // camera frame
+      return [C[0] + R[0]*d[0] + R[3]*d[1] + R[6]*d[2],                        // world = C + R^T d
+              C[1] + R[1]*d[0] + R[4]*d[1] + R[7]*d[2],
+              C[2] + R[2]*d[0] + R[5]*d[1] + R[8]*d[2]];
+    });
+    const p = [];
+    for (let i = 0; i < 4; i++) { p.push(...C, ...cr[i]); p.push(...cr[i], ...cr[(i + 1) % 4]); }
+    // small "up" tick on the top edge (image row 0)
+    const m = [(cr[0][0] + cr[1][0]) / 2, (cr[0][1] + cr[1][1]) / 2, (cr[0][2] + cr[1][2]) / 2];
+    const up = [C[0] - R[3]*depth*0.25, C[1] - R[4]*depth*0.25, C[2] - R[5]*depth*0.25];
+    p.push(...m, m[0] + up[0] - C[0], m[1] + up[1] - C[1], m[2] + up[2] - C[2]);
+    return p;
+  }
+
+  // ---------- scale
+  const cc = D.cameras.map(c => v3(c.colmap.C));
+  const ctr = cc.reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / cc.length);
+  const rad = Math.max(...cc.map(c => c.distanceTo(ctr)));
+  const FR = rad * 0.09;
+
+  // ---------- static layers
+  const groups = {};
+  function group(name) { const g = new THREE.Group(); scene.add(g); groups[name] = g; return g; }
+
+  let minTrack = 2;
+  const gPts = group('pts');
+  function buildSparse() {
+    gPts.clear();
+    const p = [], c = [], T = D.sparse.track;
+    for (let i = 0; i < T.length; i++) if (T[i] >= minTrack) {
+      p.push(D.sparse.xyz[3*i], D.sparse.xyz[3*i+1], D.sparse.xyz[3*i+2]);
+      c.push(D.sparse.rgb[3*i] / 255, D.sparse.rgb[3*i+1] / 255, D.sparse.rgb[3*i+2] / 255);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+    gPts.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true })));
+    const nb = Object.values(D.sets.fixed.points).filter(v => v.views >= minTrack).length;
+    document.getElementById('trackInfo').textContent =
+      `${p.length / 3} / ${T.length} sparse points, ${nb} / ${Object.keys(D.sets.fixed.points).length} sampled points shown`;
+  }
+  buildSparse();
+  const gCol = group('col'), gGt = group('gt');
+  {
+    const pc = [], pg = [];
+    for (const c of D.cameras) { pc.push(...frustum(c, c.colmap, FR)); pg.push(...frustum(c, c.gt, FR)); }
+    gCol.add(lines(pc, COL.colmap, 1));
+    gGt.add(lines(pg, COL.gt, 0.8));
+  }
+  const gAx = group('ax');
+  {
+    const L = FR * 2.2;
+    [[1,0,0,0xd6453d],[0,1,0,0x2e9e4a],[0,0,1,0x2a78d6]].forEach(([x,y,z,c]) =>
+      gAx.add(new THREE.ArrowHelper(new THREE.Vector3(x,y,z), new THREE.Vector3(), L, c, L*0.18, L*0.09)));
+  }
+  const gGtp = group('gtp');
+  function buildGtp() {
+    gGtp.clear();
+    const p = [];
+    for (const v of Object.values(D.sets.fixed.points)) if (v.gt && v.views >= minTrack) p.push(...v.gt);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    gGtp.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, color: COL.gt })));
+  }
+  buildGtp();
+
+  // ---------- set layers (rebuilt on mode / selection change)
+  const gSet = group('set');
+  let mode = 'fixed', sel = null;
+
+  function polyMesh(p, color, fillOpacity) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p.v.flat(), 3));
+    g.setIndex(p.f.flat());
+    g.computeVertexNormals();
+    const grp = new THREE.Group();
+    grp.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: fillOpacity,
+      side: THREE.DoubleSide, depthWrite: false })));
+    grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 1), new THREE.LineBasicMaterial({ color })));
+    return grp;
+  }
+
+  function rebuild() {
+    gSet.clear();
+    if (mode === 'none') return;
+    const S = D.sets[mode];
+    const on = id => document.getElementById(id).checked;
+    if (on('cBox')) {
+      const ok = [], bad = [], hi = [];
+      for (const [n, b] of Object.entries(S.centres)) boxEdges(b.lo, b.hi, n === sel ? hi : (b.gt_inside ? ok : bad));
+      if (ok.length) gSet.add(lines(ok, COL.set, sel ? 0.35 : 0.9));
+      if (bad.length) gSet.add(lines(bad, COL.miss, sel ? 0.5 : 1));
+      if (hi.length) gSet.add(lines(hi, COL.sel, 1));
+    }
+    if (on('cPoly')) {
+      for (const [n, p] of Object.entries(S.polytopes)) {
+        const b = S.centres[n];
+        gSet.add(polyMesh(p, n === sel ? COL.sel : (b && !b.gt_inside ? COL.miss : COL.set), n === sel ? 0.3 : 0.18));
+      }
+    }
+    if (on('pBox')) {
+      const ok = [], bad = [];
+      for (const b of Object.values(S.points)) if (b.views >= minTrack) boxEdges(b.lo, b.hi, b.gt === null || b.gt_inside ? ok : bad);
+      if (ok.length) gSet.add(lines(ok, COL.set, 0.45));
+      if (bad.length) gSet.add(lines(bad, COL.miss, 0.9));
+    }
+    if (sel) {                                               // markers for the selected camera
+      const c = D.cameras.find(c => c.name === sel);
+      const mk = (pos, color) => { const m = new THREE.Mesh(new THREE.SphereGeometry(FR * 0.06, 12, 8),
+        new THREE.MeshBasicMaterial({ color })); m.position.copy(v3(pos)); gSet.add(m); };
+      mk(c.colmap.C, COL.colmap); mk(c.gt.C, COL.gt);
+    }
+    info();
+  }
+
+  // ---------- panel
+  const fmt = x => x.toFixed(3);
+  function info() {
+    const el = document.getElementById('info');
+    if (!sel) { el.innerHTML = 'Select a camera to see its set.'; return; }
+    const c = D.cameras.find(c => c.name === sel);
+    if (c.gauge === 'origin') { el.innerHTML = `<b>${sel}</b>: gauge camera (fixed at the origin), no set.`; return; }
+    if (mode === 'none') { el.innerHTML = `<b>${sel}</b>: choose a set above.`; return; }
+    const S = D.sets[mode], b = S.centres[sel];
+    if (!b) { el.innerHTML = `<b>${sel}</b>: no set in this run.`; return; }
+    const w = b.hi.map((h, i) => h - b.lo[i]);
+    el.innerHTML = `<b>${sel}</b> · ${S.label}<br>box width x / y / z: <b>${w.map(fmt).join(' / ')}</b>` +
+      (c.gauge === 'scale' ? ' (x fixed by the gauge)' : '') +
+      `<br>GT centre ${b.gt_inside ? 'inside' : '<b style="color:#d6453d">outside</b>'} the box` +
+      (S.polytopes[sel] ? '<br>convex polytope shown (42 directions)' : '');
+  }
+  function camButtons() {
+    const box = document.getElementById('cams');
+    box.innerHTML = '';
+    const S = mode === 'none' ? null : D.sets[mode];
+    const order = D.cameras.slice().sort((a, b) => parseInt(a.name) - parseInt(b.name));
+    for (const c of order) {
+      const b = document.createElement('button');
+      b.textContent = c.name.replace('.png', '');
+      if (c.name === sel) b.classList.add('on');
+      if (S && S.centres[c.name] && !S.centres[c.name].gt_inside) b.classList.add('miss');
+      b.onclick = () => { sel = sel === c.name ? null : c.name; camButtons(); rebuild(); };
+      box.appendChild(b);
+    }
+  }
+  document.querySelectorAll('#mode button').forEach(b => b.onclick = () => {
+    mode = b.dataset.m;
+    document.querySelectorAll('#mode button').forEach(x => x.classList.toggle('on', x === b));
+    camButtons(); rebuild();
+  });
+  ['cBox', 'cPoly', 'pBox'].forEach(id => document.getElementById(id).onchange = rebuild);
+  document.getElementById('minTrack').oninput = e => {
+    minTrack = +e.target.value;
+    document.getElementById('minTrackV').textContent = minTrack;
+    buildSparse(); buildGtp(); rebuild();
+  };
+  const vis = { sCol: gCol, sGt: gGt, sPts: gPts, sGtp: gGtp, sAx: gAx };
+  for (const [id, g] of Object.entries(vis)) {
+    const el = document.getElementById(id);
+    g.visible = el.checked;
+    el.onchange = () => { g.visible = el.checked; };
+  }
+
+  function fit() {
+    controls.target.copy(ctr);
+    camera.position.copy(ctr).add(new THREE.Vector3(0.2, -1.1, -1.0).normalize().multiplyScalar(rad * 2.6));
+    controls.update();
+  }
+  document.getElementById('fit').onclick = fit;
+  document.getElementById('focus').onclick = () => {
+    if (!sel) return;
+    const c = D.cameras.find(c => c.name === sel), p = v3(c.colmap.C);
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    controls.target.copy(p);
+    camera.position.copy(p).add(dir.multiplyScalar(rad * 0.6));
+    controls.update();
+  };
+
+  function resize() {
+    const w = view.clientWidth, h = view.clientHeight;
+    renderer.setSize(w, h); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(view);
+  resize(); fit(); camButtons(); rebuild();
+  (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+})();
+</script>
+</body>
+</html>
