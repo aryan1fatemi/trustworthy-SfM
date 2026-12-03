@@ -1,0 +1,3 @@
+21.png  box widths [0.042 0.031 0.147];  volume: box 1.88e-04, P_out 1.40e-04 (0.75 of box), P_in 7.56e-05 (0.54 of P_out);  GT in P_out: True;  COLMAP in P_in: True;  42 directions
+13.png  box widths [0.244 0.219 0.24 ];  volume: box 1.29e-02, P_out 2.66e-03 (0.21 of box), P_in 1.24e-03 (0.47 of P_out);  GT in P_out: True;  COLMAP in P_in: True;  42 directions
+2.png  box widths [0.622 0.442 0.327];  volume: box 8.98e-02, P_out 1.74e-02 (0.19 of box), P_in 4.56e-03 (0.26 of P_out);  GT in P_out: True;  COLMAP in P_in: True;  42 directions

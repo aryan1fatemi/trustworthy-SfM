@@ -1,0 +1,195 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\title{Per-detection windows and per-image budgets for SfM feasible sets}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent The note is split into the \emph{problem} (what the set is and what is guaranteed, given the two user-level
+constraints $\epsilon_{ik}$ and $\Delta_i$) and the \emph{solution space} (how $\Delta_i$ can be chosen so that the
+guarantee's condition holds). The problem part does not depend on how $\Delta_i$ is obtained.
+
+%======================================================================================================================
+\section{Problem}
+
+\subsection{Setup}
+Image $i$ has rotation $R_i$ (known in this section), centre $C_i$, focal lengths $f_u,f_v$ and principal point
+$c\in\R^2$; point $k$ is $X_k$; $\theta=(C_i)_i$ and $X=(X_k)_k$. $\mathcal K_i$ is the set of points detected in image
+$i$ and $y_{ik}\in\R^2$ the detection. With $v_{ik}=R_i(X_k-C_i)$, the projection and the \emph{deviation} of a
+candidate $(\theta,X)$ are
+\begin{equation}
+  \hat y_{ik}(\theta,X)=\Bigl(f_u\frac{v_{ik,1}}{v_{ik,3}},\,f_v\frac{v_{ik,2}}{v_{ik,3}}\Bigr)+c,\qquad
+  d_{ik}(\theta,X)=y_{ik}-\hat y_{ik}(\theta,X)\in\R^2 .
+\end{equation}
+$d_{ik}$ is computable for any candidate. The \emph{detection error} is the deviation at the truth,
+$e_{ik}=d_{ik}(\theta^*,X^*)$; it is random (image noise, detector) and never observed. Ground truth is used only to
+evaluate.
+
+\subsection{The two constraints}
+\paragraph{Per-detection window $\epsilon_{ik}>0$ (user input).}
+\begin{equation}
+  \mathcal F(\epsilon)=\bigl\{(\theta,X):\ \|d_{ik}(\theta,X)\|_\infty\le\epsilon_{ik}\ \ \forall i,\ k\in\mathcal K_i\bigr\}.
+\end{equation}
+\paragraph{Per-image budget $\Delta_i>0$.} The window usage of a candidate in image $i$ is
+$U_i(\theta,X)=\sum_{k\in\mathcal K_i}\|d_{ik}(\theta,X)\|_1/\epsilon_{ik}$; each term lies in $[0,2]$ for a candidate
+in $\mathcal F(\epsilon)$. The budgeted set is
+\begin{equation}
+  \mathcal F(\epsilon,\Delta)=\Bigl\{(\theta,X):\ \|d_{ik}(\theta,X)\|_\infty\le\epsilon_{ik}\ \ \forall i,k,\quad
+  \sum_{k\in\mathcal K_i}\frac{\|d_{ik}(\theta,X)\|_1}{\epsilon_{ik}}\le\Delta_i\ \ \forall i\Bigr\}
+  \ \subseteq\ \mathcal F(\epsilon).
+\end{equation}
+This is the budgeted uncertainty set of Bertsimas and Sim~\cite{bertsimas2004} (their $\Gamma$) applied to detection
+errors.
+
+\subsection{Guarantees}
+At the truth, the usage of one detection and the total of image $i$ are
+\begin{equation}
+  \tau_{ik}=\frac{\|e_{ik}\|_1}{\epsilon_{ik}},\qquad S_i=\sum_{k\in\mathcal K_i}\tau_{ik}=U_i(\theta^*,X^*),
+\end{equation}
+and the window event is $A=\{\|e_{ik}\|_\infty\le\epsilon_{ik}\ \forall i,k\}$.
+
+\begin{proposition}[deterministic]\label{prop:det}
+(i) $(\theta^*,X^*)\in\mathcal F(\epsilon)$ if and only if $A$ holds.
+(ii) If $A$ holds and $S_i\le\Delta_i$ for every $i$, then $(\theta^*,X^*)\in\mathcal F(\epsilon,\Delta)$.
+\end{proposition}
+Both follow by substituting the truth into the definitions. Hence $\Pr((\theta^*,X^*)\in\mathcal F(\epsilon))=\Pr(A)$:
+the window set costs nothing beyond the user's assumption behind $\epsilon_{ik}$.
+
+\begin{proposition}[probabilistic]\label{prop:prob}
+If $\Delta_i$ satisfies
+\begin{equation}\label{eq:cond}
+  \Pr\bigl(S_i>\Delta_i\bigm|A\bigr)\le\alpha_i\qquad\text{for every image } i,
+\end{equation}
+then
+\begin{equation}
+  \Pr\bigl((\theta^*,X^*)\in\mathcal F(\epsilon,\Delta)\bigm|A\bigr)\ \ge\ 1-\sum_i\alpha_i,\qquad
+  \Pr\bigl((\theta^*,X^*)\in\mathcal F(\epsilon,\Delta)\bigr)\ \ge\ \Pr(A)\Bigl(1-\sum_i\alpha_i\Bigr).
+\end{equation}
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:det}(ii) and the union bound,
+$\Pr(\text{truth}\notin\mathcal F(\epsilon,\Delta)\mid A)\le\Pr(\bigcup_i\{S_i>\Delta_i\}\mid A)\le\sum_i\alpha_i$.
+Multiply by $\Pr(A)$ for the second form.
+\end{proof}
+With $\sum_i\alpha_i=\alpha$ (e.g.\ $\alpha_i=\alpha/N$), $\alpha$ is the coverage given up, conditional on $A$, in
+exchange for the smaller set. (In Bertsimas and Sim the price of robustness is paid in objective value; here it is paid
+in coverage.) Condition~\eqref{eq:cond} is the only link between the problem and any method that produces $\Delta_i$.
+
+\subsection{Linear form}
+$d_{ik}$ is a ratio. With the depth $z_{ik}=v_{ik,3}$, $w_{ik}=z_{ik}d_{ik}$ is linear in $(C_i,X_k)$, and the window
+condition is four linear inequalities plus $z_{ik}\ge z_{\min}$: $\mathcal F(\epsilon)$ is a polytope (no
+linearisation). For the budget, $\|d_{ik}\|_1=\|w_{ik}\|_1/z_{ik}\ge\|w_{ik}\|_1/\bar z_{ik}$ whenever
+$z_{ik}\le\bar z_{ik}$; with depth upper bounds $\bar z_{ik}$ valid at the truth,
+\begin{equation}
+  \sum_{k\in\mathcal K_i}\frac{\|w_{ik}\|_1}{\bar z_{ik}\,\epsilon_{ik}}\le\Delta_i
+\end{equation}
+is implied by $U_i\le\Delta_i$ at the truth and is linear after splitting $|\cdot|$ with auxiliary variables. The LP set
+contains $\mathcal F(\epsilon,\Delta)$, so Proposition~\ref{prop:prob} holds for it.
+
+%======================================================================================================================
+\section{Solution space: choosing $\Delta_i$}
+Any $\Delta_i$ that satisfies~\eqref{eq:cond} is admissible. A method has two independent parts.
+
+\subsection{Part 1: the distribution of the usage}
+\begin{assumption}\label{ass}
+Given observable features $x_{ik}$ of each detection and the event $A$, the usages $\tau_{ik}$, $k\in\mathcal K_i$, are
+independent, with conditional mean $\mu(x_{ik})=\E[\tau_{ik}\mid x_{ik},A]$ and second moment
+$\nu(x_{ik})=\E[\tau_{ik}^2\mid x_{ik},A]$. Correspondences are correct.
+\end{assumption}
+$\tau_{ik}$ depends on $\epsilon_{ik}$, so $\mu$ and $\nu$ must be re-estimated whenever the windows change. Without
+features ($\mu,\nu$ constant) the budget is \emph{unconditional}; with features it is \emph{conditional}. Ground-truth-free
+estimators of $\mu,\nu$:
+\begin{itemize}
+\item \textbf{Leave-one-out residual.} Re-triangulate point $k$ from its other detections (estimated poses) and take
+  $r_{ik}=y_{ik}-\hat y_{ik}(\hat\theta,\hat X_{k,-i})$,
+  $\hat\tau_{ik}=\bigl(\min(|r_{ik,u}|,\epsilon_{ik})+\min(|r_{ik,v}|,\epsilon_{ik})\bigr)/\epsilon_{ik}$. Overstates
+  $\tau$ (it contains the other detections' noise and the pose error); needs points with at least 3 views.
+\item \textbf{In-sample residual with a degrees-of-freedom correction.} Cheaper; understates $\tau$ (the fit absorbs part
+  of the error); the correction relies on an error model.
+\item \textbf{Image-based localisation models} (SIFT scale, structure tensor). Give relative precision per detection;
+  the overall scale must come from residuals.
+\item \textbf{Conditional regressions} of any of the above on $x_{ik}$, cross-fitted (fitted on one set of images,
+  applied to another) so that no image's budget uses its own residuals.
+\end{itemize}
+None of these sees an error component shared by a whole track (irrelevant for camera poses, not for points).
+
+\subsection{Part 2: from the distribution to $\Delta_i$}
+On $A$, $\tau_{ik}\in[0,2]$. Bernstein's inequality~\cite[Thm.~2.10, Cor.~2.11]{boucheron2013} with $b=2$,
+$v_i=\sum_k\nu(x_{ik})$ and $L_i=\ln(1/\alpha_i)$ gives~\eqref{eq:cond} for
+\begin{equation}
+  \Delta_i=\sum_{k\in\mathcal K_i}\mu(x_{ik})+s_i,\qquad
+  s_i=\tfrac{2}{3}L_i+\sqrt{\tfrac{4}{9}L_i^2+2L_iv_i}\quad\text{(Cor.~2.11 solved for }t)
+  \qquad\text{or}\quad s_i=\sqrt{2L_iv_i}+\tfrac23L_i\quad\text{(Thm.~2.10)}.
+\end{equation}
+The second is never larger. Alternatives: Hoeffding (uses only the range), empirical Bernstein (uses sample variances),
+or a direct quantile estimate of $S_i$.
+
+\paragraph{Estimation error.} Plugging in $\hat\mu,\hat\nu$ treats them as exact. A fully rigorous $\Delta_i$ also bounds
+the error of $\hat\mu,\hat\nu$ (e.g.\ an upper confidence bound on $\hat\mu$, or an empirical-Bernstein bound); this
+changes Part~2, not the problem.
+
+\paragraph{The margin cannot be dropped.} $\Delta_i=\sum_k\mu$ gives $\Pr(S_i>\Delta_i\mid A)\approx\tfrac12$ (the sum is
+nearly symmetric about its mean), i.e.\ $\alpha_i\approx\tfrac12$ per image and no guarantee over 30 images.
+
+%======================================================================================================================
+\section{Results (30-view chair spiral)}
+Settings: $\epsilon_{ik}=3$\,px for every detection; \textbf{true rotations} (ablation); 415 detections that disagree with
+the rest of their track by more than 9\,px (identified with the mesh ground truth) removed; 29 free camera centres
+(camera 22 is the gauge origin). Unconditional budget: $\hat\mu,\hat\nu$ from leave-one-out residuals, cross-fitted by
+odd/even image ($\hat\mu=0.231/0.234$, $\hat\nu=0.125/0.126$); Bernstein (Cor.~2.11 form), $\alpha=0.05$,
+$\alpha_i=\alpha/30$; $\Delta_i/|\mathcal K_i|=0.27$--$0.33$. Depth bounds $\bar z$ from decoupled LPs over the window
+set's ranges. HiGHS interior point; 11 of 172 budget range LPs hit the 1\,h limit and are replaced by the box bound
+(valid, since $\mathcal F(\epsilon,\Delta)\subseteq\mathcal F(\epsilon)$).
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $\mathcal F(\epsilon)$ & $\mathcal F(\epsilon,\Delta)$\\
+\midrule
+true centre inside & 29/29 & 29/29\\
+median range width ($x,y,z$, gauge units) & 0.130, 0.134, 0.186 & --\\
+width relative to $\mathcal F(\epsilon)$, median per axis & 1 & 0.93, 0.94, 0.86\\
+width relative to $\mathcal F(\epsilon)$, overall median & 1 & 0.905\\
+\bottomrule
+\end{tabular}
+\end{center}
+Condition~\eqref{eq:cond} checked with ground truth (evaluation only):
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & usage per detection & $S_i/\Delta_i$ (median, max) & images with $S_i\le\Delta_i$\\
+\midrule
+budget allows & 0.27--0.33 & -- & --\\
+pose-relevant errors (least-squares points, true cameras) & 0.11--0.18 & 0.49, 0.60 & 30/30\\
+mesh-point errors & 0.25--0.39 & 1.08, 1.30 & 9/30\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the camera poses the leave-one-out budget is about twice as large as needed (valid, conservative); for the 3D
+points it is too small, because the track-shared error is invisible to leave-one-out residuals. The guarantee is
+therefore stated for camera centres. Range widths grow with distance from the gauge camera (about one window,
+$2\epsilon\bar z/f\approx0.022$, next to it; 0.5--0.6 at the far end of the spiral). The budget shrinks cameras near
+the gauge more (0.55--0.85) than far ones ($\approx0.93$).
+
+\paragraph{Unknown rotations.} With COLMAP's rotations, $R_i=\hat R_i\operatorname{Exp}(\delta_i)$ with
+$|\delta_{i}|_\infty\le2^\circ$ (the rotation bounds did not shrink below this starting assumption), the window rows are
+linearised in $\delta_i$ with a slack $\theta_iD_{ik}+O(\theta_i^2)$, where $D_{ik}$ bounds
+$|(X_k-C_i)-(\hat X_k-\hat C_i)|$ (median 2.2 gauge units). The window set's median centre width is then about 1.5
+(11$\times$ the true-rotation width). The same slack enters the budget rows: it gives away 4--15 window widths per
+coordinate (median 7.8), about 60$\times\Delta_i$ per image, so the budget cannot bind until $\theta_iD_{ik}$ is reduced.
+
+\paragraph{Open points.} (i) Mismatch removal used ground truth; a ground-truth-free alternative is to allow up to
+$m_i$ window violations per image (an MILP, or its valid LP relaxation). (ii) Rotation uncertainty: the linearisation
+slack (above) dominates both the window and the budget constraints. (iii) Each range bound is held by about ten
+detections (dual weights), which limits what a per-image budget can remove.
+
+\begin{thebibliography}{9}
+\bibitem{bertsimas2004} D.~Bertsimas and M.~Sim. The price of robustness. \emph{Operations Research}, 52(1):35--53, 2004.
+\bibitem{boucheron2013} S.~Boucheron, G.~Lugosi, and P.~Massart. \emph{Concentration Inequalities: A Nonasymptotic Theory of
+Independence}. Oxford University Press, 2013.
+\end{thebibliography}
+\end{document}

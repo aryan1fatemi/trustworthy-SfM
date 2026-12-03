@@ -1,0 +1,15 @@
+30 cameras, 5254 points, 20750 pairs; start: centre width median 2.108 (gauge), point box width median 4.344
+round 1 (457s): point box width median 4.344; centre width median 1.528 (max over axes, gauge); infeasible tracks 0, cameras 0; GT centre inside 29 / 29, GT rotation inside 29 / 29
+round 2 (531s): point box width median 4.340; centre width median 1.528 (max over axes, gauge); infeasible tracks 0, cameras 0; GT centre inside 29 / 29, GT rotation inside 29 / 29
+  B&B 28.png x max: 2.3189 (17 nodes, 331s)
+  B&B 28.png x min: 1.3482 (17 nodes, 403s)
+  B&B 21.png x min: -0.7277 (17 nodes, 455s)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\fatem\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+    new_handle = reduction.duplicate(pipe_handle,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\fatem\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\reduction.py", line 79, in duplicate
+    return _winapi.DuplicateHandle(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied

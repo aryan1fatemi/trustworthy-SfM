@@ -111,19 +111,41 @@ class Scene:
     def point(self, k):
         return self.R1 @ (self.pts[k].xyz - self.c1) / self.scale
 
-    def eps_list(self, i, k, eps, scheme="fixed", kappa=1.5, margin=1.0, cap=3.0):
-        """per-detection tolerance: fixed eps, max(eps, kappa r), or max(eps, r + margin); r = COLMAP residual."""
+    def residuals(self, i, k):
+        """COLMAP's l-inf reprojection residual (px) of each detection of landmark k in image i."""
         out = []
+        im = self.imgs[i]
+        fx, fy, cx, cy, k1, k2 = self.intr[i]
+        q = im.R @ self.pts[k].xyz + im.tvec
+        x, y = q[0] / q[2], q[1] / q[2]
+        r2 = x * x + y * y
+        dd = 1 + k1 * r2 + k2 * r2 * r2
         for uv in self.px[i][k]:
-            im = self.imgs[i]
-            fx, fy, cx, cy, k1, k2 = self.intr[i]
-            q = im.R @ self.pts[k].xyz + im.tvec
-            x, y = q[0] / q[2], q[1] / q[2]
-            r2 = x * x + y * y
-            dd = 1 + k1 * r2 + k2 * r2 * r2
-            r = max(abs(fx * x * dd + cx - uv[0]), abs(fy * y * dd + cy - uv[1]))
-            e = {"mult": max(eps, kappa * r), "add": max(eps, r + margin)}.get(scheme, eps)
-            out.append(min(e, cap * eps))
+            out.append(max(abs(fx * x * dd + cx - uv[0]), abs(fy * y * dd + cy - uv[1])))
+        return out
+
+    def n_det(self, k):
+        """number of detections of landmark k over the loaded cameras."""
+        return sum(len(d.get(k, ())) for d in self.det.values())
+
+    def eps_list(self, i, k, eps, scheme="fixed", kappa=1.5, margin=1.0, cap=3.0):
+        """per-detection tolerance; r = COLMAP residual (px):
+            fixed  eps
+            mult   max(eps, kappa r)
+            add    max(eps, r + margin)
+            lev    max(eps, kappa r / (1 - 3 / (2 m_k)))       (no cap)
+                   m_k = detections of landmark k; 3 / (2 m_k) is the mean leverage of a detection in the least-squares
+                   triangulation of k (3 unknowns, 2 m_k residuals), so r / (1 - h) is the leverage-corrected residual
+                   (the leave-one-out residual at average leverage): factor 4 for 2 detections, 2 for 3, 1.18 for 10.
+        fixed / mult / add are capped at cap * eps px."""
+        out = []
+        for r in self.residuals(i, k):
+            if scheme == "lev":
+                m = max(self.n_det(k), 2)
+                e = max(eps, kappa * r / (1 - 3.0 / (2 * m)))
+            else:
+                e = min({"mult": max(eps, kappa * r), "add": max(eps, r + margin)}.get(scheme, eps), cap * eps)
+            out.append(e)
         return out
 
     # ---- ground truth (optional: NeRF-style transforms*.json with depth maps) ----------------------

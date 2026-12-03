@@ -228,7 +228,7 @@ def main():
     ap.add_argument("--model", default=None)
     ap.add_argument("--n-cams", type=int, default=30, help="first n cameras of COLMAP's registration order")
     ap.add_argument("--eps", type=float, default=3.0)
-    ap.add_argument("--scheme", default="fixed", choices=["fixed", "mult", "add"])
+    ap.add_argument("--scheme", default="fixed", choices=["fixed", "mult", "add", "lev"])
     ap.add_argument("--solver", default="highs-ipm", choices=["highs-ipm", "highs-ds", "highs", "cuopt"])
     ap.add_argument("--cuopt-method", default="barrier", choices=["barrier", "pdlp", "concurrent"],
                     help="barrier: 1e-8-accurate; pdlp: fastest on big GPUs but ~1e-4 accurate")
