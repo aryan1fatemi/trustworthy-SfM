@@ -15,3 +15,4 @@ lego_work/*.out
 lego_work/joint_smoke*
 lego_work/joint_probe*
 lego_work/joint30_probe*
+lego_work/lego_spiral*/

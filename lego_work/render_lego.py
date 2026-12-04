@@ -51,6 +51,9 @@ def args():
     ap.add_argument("--count", type=int, default=100, help="views per split")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--splits", default="train,val")
+    ap.add_argument("--path", default="random", choices=["random", "spiral"],
+                    help="random: hemisphere views (train/val, as before); spiral: one ordered orbit -> lego_spiral<count>/")
+    ap.add_argument("--elev", type=float, nargs=2, default=(15.0, 60.0), help="spiral start / end elevation (deg)")
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     return ap.parse_args(argv)
 
@@ -192,6 +195,42 @@ def poses(n, seed):
     return out
 
 
+# look_at, spiral_poses and composite_on_white are verbatim from chair/render_chair.py
+def look_at(c):
+    fwd = -c / np.linalg.norm(c)
+    right = np.cross(fwd, [0, 0, 1.0])
+    right /= np.linalg.norm(right)
+    M = np.eye(4)
+    M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = right, np.cross(right, fwd), -fwd, c
+    return M
+
+
+def spiral_poses(count, elev):
+    """Ordered capture: azimuth 0 .. 360*(count-1)/count deg, elevation linear from elev[0] to elev[1]."""
+    out = []
+    for n in range(count):
+        phi = 2 * np.pi * n / count
+        th = np.radians(elev[0] + (elev[1] - elev[0]) * n / max(count - 1, 1))
+        out.append(look_at(RADIUS * np.array([np.cos(th) * np.cos(phi), np.cos(th) * np.sin(phi), np.sin(th)])))
+    return out
+
+
+def composite_on_white(rgba_path, out_path):
+    """rgb' = a * rgb + (1 - a) on the stored 8-bit sRGB values; saves RGB PNG."""
+    src = bpy.data.images.load(rgba_path)
+    px = np.array(src.pixels[:], dtype=np.float32).reshape(H, W, 4)
+    bpy.data.images.remove(src)
+    a = px[..., 3:4]
+    rgb = px[..., :3] * a + (1.0 - a)
+    rgb = np.round(rgb * 255) / 255                  # keep exact 8-bit levels
+    dst = bpy.data.images.new("out", W, H, alpha=False)
+    dst.pixels[:] = np.concatenate([rgb, np.ones_like(a)], -1).ravel()
+    dst.filepath_raw = out_path
+    dst.file_format = "PNG"
+    dst.save()                                       # raw buffer, no colour management
+    bpy.data.images.remove(dst)
+
+
 def depth_map(tree, M):
     """Z-depth at every pixel centre by exact ray casting. 0 = miss."""
     R, c = M[:3, :3], M[:3, 3]
@@ -212,8 +251,52 @@ def depth_map(tree, M):
 
 
 # --------------------------------------------------------------------------
+def main_spiral(a):
+    """Ordered spiral, written directly in the chair format: images/1..N.png on white, depth/N.npz, transforms.json."""
+    out = os.path.join(HERE, "lego_spiral%d" % a.count)
+    sc, cam, meshes, info = build_scene()
+    tree = world_bvh(meshes)
+    os.makedirs(os.path.join(out, "images"), exist_ok=True)
+    os.makedirs(os.path.join(out, "depth"), exist_ok=True)
+    tmp = os.path.join(out, "_rgba_tmp.png")
+    frames = []
+    for n, M in enumerate(spiral_poses(a.count, a.elev), start=1):
+        t0 = time.time()
+        cam.matrix_world = mathutils.Matrix(M.tolist())
+        sc.render.filepath = tmp
+        bpy.ops.render.render(write_still=True)
+        composite_on_white(tmp, os.path.join(out, "images", "%d.png" % n))
+        t1 = time.time()
+        depth = depth_map(tree, M)
+        np.savez_compressed(os.path.join(out, "depth", "%d.npz" % n), depth=depth)
+        frames.append({"file_path": "./images/%d" % n,
+                       "depth_path": "./depth/%d.npz" % n,
+                       "same_view_as": "spiral %d / %d" % (n, a.count),
+                       "transform_matrix": M.tolist()})
+        print("%3d.png  render %.1fs  depth %.1fs  object px %d"
+              % (n, t1 - t0, time.time() - t1, int((depth > 0).sum())), flush=True)
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    json.dump({"camera_angle_x": ANGLE_X, "frames": frames,
+               "w": W, "h": H, "fl_x": F, "fl_y": F, "cx": W / 2, "cy": H / 2,
+               "background": "white, composited (rgb' = a*rgb + 1 - a)",
+               "depth_convention": "z-depth along optical axis, scene units, "
+                                   "exact ray cast through pixel centre",
+               "depth_background": 0.0,
+               "pixel_centre": "row r, col c -> (u,v) = (c+0.5, r+0.5)",
+               "camera_convention": "camera-to-world, OpenGL/Blender (x right, y up, -z view)",
+               "views": "ordered spiral: %d views, azimuth step %.1f deg, elevation %.0f -> %.0f deg"
+                        % (a.count, 360.0 / a.count, a.elev[0], a.elev[1]),
+               "render": {"engine": "CYCLES", "samples": SAMPLES, "view_transform": "Standard"},
+               **info},
+              open(os.path.join(out, "transforms.json"), "w"), indent=2)
+    print("done ->", out)
+
+
 def main():
     a = args()
+    if a.path == "spiral":
+        return main_spiral(a)
     sc, cam, meshes, info = build_scene()
     tree = world_bvh(meshes)
     os.makedirs(OUT, exist_ok=True)

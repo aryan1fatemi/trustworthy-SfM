@@ -6,10 +6,10 @@ from geom import Scene, registration_order
 from colmap_io import read_model
 from scipy.spatial.transform import Rotation
 
-SCENE = "lego30"
+SCENE = sys.argv[1] if len(sys.argv) > 1 else "lego30"
 MODEL = os.path.join(SCENE, "COLMAP results fixedK")
 _, imgs_all, _ = read_model(MODEL)
-cams = registration_order(SCENE, imgs_all, 22, MODEL)
+cams = registration_order(SCENE, imgs_all, len(imgs_all), MODEL)   # all registered cameras (lego30: 22)
 sc = Scene(SCENE, MODEL, cams)
 gt = sc.load_gt()
 gt_pose, _ = sc.gt_in_gauge(gt, cams, [])

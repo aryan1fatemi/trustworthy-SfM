@@ -100,3 +100,25 @@
 ## Detail on the 22-cam run's misses
 - Cameras: each of the 3 misses is outside in exactly one axis (3.png y by 0.0147, 9.png x by 0.0174, 25.png y by 0.1096), and in each case COLMAP's own error in that axis exceeds the box half-width.
 - Points: of the 24 misses, 19 are 2- or 3-view tracks. The 5 largest (ids 28, 2155, 2109, 2243, 1368; outside by 0.23-0.74) are all 2-view with GT 0.41-0.88 from COLMAP's own point, so those look like bad depth-lifted GT rather than bad boxes. 13 of the 24 miss by under 0.02.
+
+## LEGO spiral 30 (2026-12-03): new camera positions, as chair_spiral30
+- Why: lego30 (first 30 random views) registered only 22 / 30 in two models. Ariyan's poster uses chair_spiral30 (one ordered orbit).
+- Render: render_lego.py --path spiral --count 30 -> lego_spiral30/ (chair format directly: images/1..30.png on white, depth/, transforms.json). look_at, spiral_poses, composite_on_white copied verbatim from chair/render_chair.py. Azimuth step 12 deg, elevation 15 -> 60 deg, radius 4.0311 (same as chair). ~3.6 s per view, log logs_spiral30.out.
+- COLMAP: run_colmap_lego_spiral30.sh (= run_colmap_lego30.sh, only ROOT changed), exhaustive, fixed K. 30 / 30 registered, ONE model (sparse_fixedK/0 only). Camera stayed PINHOLE 800 800 1111.111 1111.111 400 400.
+
+| | chair_spiral30 (Ariyan, exhaustive, 3.9.1) | lego_spiral30 (mine, exhaustive, 3.11.1) |
+|---|---|---|
+| Registered | 30 / 30 | 30 / 30 |
+| Points | 5,254 | 3,155 |
+| Observations | 20,825 | 12,117 |
+| Mean track length | 3.96 | 3.84 |
+| Mean reprojection error (per point) | 0.338 px | 0.414 px |
+| Centre error, Sim(3)-aligned (pose_check.py): mean / median / max | 0.0136 / 0.0133 / 0.0228 | 0.0158 / 0.0158 / 0.0328 (17.png) |
+| Rotation error (rot_error.py): median / max | max 0.71 deg (README) | 0.383 / 0.606 deg (3.png) |
+
+- Chair numbers from the same pose_check.py on a copy of chair_spiral30 (its "COLMAP results exhaustive"); one run each, COLMAP versions differ.
+- Max rotation error 0.61 deg < 2.0, so --rho0 2.0 (Ariyan's chair setting) is valid for LEGO unchanged.
+- rot_error.py now takes the scene as argv[1] and uses all registered cameras (was hard-coded 22).
+- Figure: figures/cameras_lego30_vs_lego_spiral30.png (plot_cameras.py), GT camera centres, random vs spiral.
+- To ask Ariyan: is exhaustive enough, or also sequential matching (he ran both for the chair)?
+- Next: known_rotation.py (fixed R, then --rot) with --point-ranges 500 on HiPerGator -> point sets for the 3D outline plot; then rotation_bounds.py --rho0 2.0 and mccormick_bnb.py (bilinear terms).
