@@ -4,10 +4,11 @@ Everything is in the gauge frame used by the LPs: camera 22 = origin with its ax
   sparse points   every COLMAP 3D point (colour from COLMAP)
   cameras         COLMAP pose and GT pose (GT only for evaluation)
   sets            'fixed'   rotations fixed at COLMAP's      (points500/points500_fixedR.json)
-                  'rot'     rotations unknown, +-2 deg box   (points500/points500_rot.json)
+                  'mc1', 'mc2'  joint McCormick LP, +-1 / +-2 deg, depth +-50% (mccormick_joint/); centre boxes only
+                  'cpa', 'cps'  same LP, rotation bounds from cp_rotation.py (one angle / BA sigma), points seen in >= 3 views
                   per camera: centre box; per sampled point (500): box and GT point
                   convex polytopes {C : d.C <= h} where they were computed (42 directions):
-                    fixed: 21, 13, 2, 7, 28 (colmapR_fixed_joint_center)   rot: 21, 13, 2 (colmapR_rotbox2deg_joint_center)
+                    fixed: 21, 13, 2, 7, 28 (colmapR_fixed_joint_center)
 """
 import os, sys, json
 import numpy as np
@@ -66,8 +67,7 @@ sparse = dict(xyz=rnd(pts[keep], 4), rgb=[int(x) for x in rgb[keep].ravel()], tr
 
 GTP = json.load(open(os.path.join(RES, "points500", "points_gt.json")))
 sets = {}
-for key, fn, label in (("fixed", "points500_fixedR.json", "rotations fixed at COLMAP's"),
-                       ("rot", "points500_rot.json", "rotations unknown (\u00b12\u00b0 box)")):
+for key, fn, label in (("fixed", "points500_fixedR.json", "rotations fixed at COLMAP's"),):
     J = json.load(open(os.path.join(RES, "points500", fn)))
     cen = {n: dict(lo=rnd(v["lo"]), hi=rnd(v["hi"]), gt_inside=bool(v.get("gt_inside")))
            for n, v in J["centre_ranges"].items()}
@@ -79,21 +79,18 @@ for key, fn, label in (("fixed", "points500_fixedR.json", "rotations fixed at CO
                      gt_inside=inside, views=v.get("views"))
     sets[key] = dict(label=label, eps=J["eps_px"], scheme=J["scheme"], centres=cen, points=pr, polytopes={})
 
+for key, fn, lab in (("mc1", "rot1_depth50", "±1°"), ("mc2", "rot2_depth50", "±2°"),
+                     ("cpa", "cp_plain_views3", "±0.557°, CP from Lego"), ("cps", "cp_sigma_views3", "7.6 BA sigma, CP from Lego")):
+    J = json.load(open(os.path.join(RES, "mccormick_joint", fn + ".json")))
+    sets[key] = dict(label="rotations unknown (%s), McCormick" % lab, eps=3.0, scheme="mult", points={}, polytopes={},
+                     centres={n: dict(lo=rnd(v["lo"]), hi=rnd(v["hi"]), gt_inside=v["gt_inside"]) for n, v in J["cameras"].items()})
+
 for fn in ("joint_center.json", "joint_center_7_28.json"):
     J = json.load(open(os.path.join(RES, "colmapR_fixed_joint_center", fn)))
     for n, v in J.items():
         p = polytope(v["dirs"], np.asarray(v["h"]) / S)      # joint_center files are in scene units (x S)
         if p:
             sets["fixed"]["polytopes"][n] = p
-rows = {}
-for line in open(os.path.join(RES, "colmapR_rotbox2deg_joint_center", "joint_center_rot.jsonl")):
-    r = json.loads(line)
-    if r.get("part") == "outer":
-        rows.setdefault(r["cam"], []).append((r["d"], r["h"]))
-for n, L in rows.items():
-    p = polytope([d for d, _ in L], [h / S for _, h in L])   # scene units -> gauge units
-    if p:
-        sets["rot"]["polytopes"][n] = p
 
 data = dict(scene="chair_spiral30 (30 views, exhaustive matching)", units="gauge units (1 = %.3f scene units)" % S,
             gauge=dict(origin=sc.imgs[sc.i1].name, scale=sc.imgs[sc.i2].name), cameras=cameras, sparse=sparse, sets=sets)

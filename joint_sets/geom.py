@@ -54,11 +54,11 @@ def registration_order(scene, imgs, n, model=None):
             start, m = inits[-1]
             order = [int(m.group(1)), int(m.group(2))]
             for j, l in enumerate(lines[start:], start):
-                r = re.match(r"Registering image #(\d+) \(\d+\)", l)
+                r = re.search(r"Registering image #(\d+) \(\d+\)", l)
                 if r:
                     blk = []
                     for l2 in lines[j + 1:j + 60]:
-                        if l2.startswith("Registering image #") or "Finding good initial" in l2:
+                        if "Registering image #" in l2 or "Finding good initial" in l2:
                             break
                         blk.append(l2)
                     i = int(r.group(1))

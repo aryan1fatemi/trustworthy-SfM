@@ -32,8 +32,8 @@ h1 { font-size: 15px; margin: 0 0 2px; }
 h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); margin: 16px 0 6px; }
 label { display: flex; align-items: center; gap: 7px; padding: 2px 0; cursor: pointer; }
 .sw { width: 12px; height: 12px; border-radius: 2px; flex: none; }
-.seg { display: flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
-.seg button { flex: 1; border: 0; background: transparent; color: var(--ink); padding: 6px 4px; font: inherit;
+.seg { display: flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { flex: 1 0 30%; border: 0; background: transparent; color: var(--ink); padding: 6px 4px; font: inherit;
   cursor: pointer; border-right: 1px solid var(--rule); }
 .seg button:last-child { border-right: 0; }
 .seg button.on { background: var(--accent); color: #fff; }
@@ -64,9 +64,13 @@ label { display: flex; align-items: center; gap: 7px; padding: 2px 0; cursor: po
     <h2>Sets</h2>
     <div class="seg" id="mode">
       <button data-m="none">none</button>
-      <button data-m="fixed" class="on">rotation fixed</button>
-      <button data-m="rot">rotation ±2°</button>
+      <button data-m="fixed" class="on">fixed R</button>
+      <button data-m="mc1">±1°</button>
+      <button data-m="mc2">±2°</button>
+      <button data-m="cpa">CP angle</button>
+      <button data-m="cps">CP σ</button>
     </div>
+    <div class="sub" style="margin:4px 0">±1°, ±2° and CP: joint McCormick LP with ±50% depth, camera centres only. CP angle (±0.557°) and CP σ (7.6 × BA σ) come from one Lego scene: 50% level.</div>
     <label><input type="checkbox" id="cBox" checked> camera-centre boxes</label>
     <label><input type="checkbox" id="cPoly" checked> camera-centre polytopes (where computed)</label>
     <label><input type="checkbox" id="pBox" checked> 3D point boxes (500 sampled)</label>
@@ -93,7 +97,7 @@ label { display: flex; align-items: center; gap: 7px; padding: 2px 0; cursor: po
     <div class="note">
       <span class="sw" style="display:inline-block;background:#eb6834;vertical-align:-1px"></span> set contains GT &nbsp;
       <span class="sw" style="display:inline-block;background:#d6453d;vertical-align:-1px"></span> set misses GT<br>
-      Boxes and polytopes are outer approximations: every feasible solution lies inside, not every point inside is feasible.
+      Boxes and polytopes are outer approximations: not every point inside is feasible. All sets contain every solution that meets their assumptions (pixel windows and COLMAP rotations; for McCormick, pixel windows, the angle and ±50% depth).
       Units: <span id="units"></span>. Frame: camera 22's axes at the origin, camera 20's centre at x = −1.
       Drag to orbit, right-drag to pan, scroll to zoom.
     </div>

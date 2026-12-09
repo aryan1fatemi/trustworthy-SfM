@@ -1,0 +1,15 @@
+{
+ "calib": [
+  "../lego/lego_spiral30::../lego_work/lego_spiral30/COLMAP results fixedK"
+ ],
+ "target": "../chair/chair_spiral30",
+ "scores": {
+  "plain": [
+   0.556987976306128
+  ],
+  "sigma": [
+   7.610567331713673
+  ]
+ },
+ "level": 0.5
+}
