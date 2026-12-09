@@ -1,0 +1,34 @@
+{
+ "lego": {
+  "tri": {
+   "detections": 12117,
+   "median_px": 0.2435094959166625,
+   "rate_over_3_px": 0.002723446397623174,
+   "rate_over_5_px": 0.0,
+   "rate_over_10_px": 0.0
+  },
+  "depth": {
+   "detections": 11870,
+   "median_px": 0.39241472689463786,
+   "rate_over_3_px": 0.07497893850042123,
+   "rate_over_5_px": 0.04372367312552654,
+   "rate_over_10_px": 0.017354675652906486
+  }
+ },
+ "chair": {
+  "tri": {
+   "detections": 20825,
+   "median_px": 0.1642819601154979,
+   "rate_over_3_px": 0.00446578631452581,
+   "rate_over_5_px": 0.0,
+   "rate_over_10_px": 0.0
+  },
+  "depth": {
+   "detections": 20402,
+   "median_px": 0.24408342462777582,
+   "rate_over_3_px": 0.03558474659347123,
+   "rate_over_5_px": 0.022595823938829526,
+   "rate_over_10_px": 0.01661601803744731
+  }
+ }
+}
