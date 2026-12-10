@@ -122,3 +122,39 @@
 - Figure: figures/cameras_lego30_vs_lego_spiral30.png (plot_cameras.py), GT camera centres, random vs spiral.
 - To ask Ariyan: is exhaustive enough, or also sequential matching (he ran both for the chair)?
 - Next: known_rotation.py (fixed R, then --rot) with --point-ranges 500 on HiPerGator -> point sets for the 3D outline plot; then rotation_bounds.py --rho0 2.0 and mccormick_bnb.py (bilinear terms).
+
+## 3D point sets on lego_spiral30 (2026-12-10)
+- Run: run_sets_lego_spiral30.sh, on the laptop (no HiPerGator). Same settings as Ariyan's chair: mult, eps 3, 500 random points (seed 0), rho0 2.0. About 28 min in total.
+- Solver: plain HiGHS needed ~15 s per LP here (3172 + 3346 LPs), so fast_ranges.py solves the same LPs with schur_lp.py (interior point that eliminates the points; ~1 s per LP) and writes them into known_rotation.py's checkpoint. LPs it did not finish (36 fixed, 10 rot) were solved by HiGHS. Check against HiGHS: 294 fixed-R LPs, max difference 3.7e-8; 30 random +-2 deg LPs, 1.8e-8 (gauge units). The json's "solver" field still says highs-ipm.
+- 1 gauge unit = 1.3402 scene units (gauge: 16.png origin, 14.png scale). All sizes below in scene units.
+
+| | LEGO | chair (Ariyan) |
+|---|---|---|
+| point box diagonal, rotations fixed (median) | 0.413 | 0.413 |
+| point box diagonal, rotations +-2 deg (median) | 5.25 | 4.44 |
+| triangulated GT inside, fixed / +-2 deg | 500 / 500, 500 / 500 | 500 / 500, 500 / 500 |
+| depth-map GT inside, fixed / +-2 deg | 463 / 489, 486 / 489 | 471 / 488, 482 / 488 |
+| cameras with GT centre inside, fixed / +-2 deg | 27 / 29, 29 / 29 | 28 / 29, 29 / 29 |
+| centre width, all axes, fixed / +-2 deg (median) | 0.203 / 1.83 | 0.185 / 1.79 |
+
+- Fixed-R camera misses: 14.png (y), 17.png (y).
+- Depth-map GT misses: the depth-map point is 0.12-6.4 from the triangulated one for all 26 (median over all points 0.008), so the depth lookup or the match is off there; 23 of 26 are 2- or 3-view points.
+- 2-view points are the weak ones: one +-2 deg box has a diagonal above 1000 (practically unbounded).
+- rotation_bounds.py did not shrink the +-2 deg box for any camera (theta stays 3.464 deg), so the assumed box sets the size, as on the chair.
+- Joint 3D sets (60 of the 500 points, fixed R, 42 directions; a few directions missing): inner hull / box volume median 0.21, so boxes overstate the sets about 5x.
+- Figures: figures/lego_points_sets_3d.png (poster style; 5 points at the 10/30/50/70/90% size quantiles), lego_points_overview.png, lego_points_sizes.png. Table: out_lego_spiral30/points_summary.md.
+
+## Ariyan's new methods on lego_spiral30 (2026-12-10; code from origin/main a11ec1e, run from a scratch copy)
+Camera centres, width of the widest axis (median over 29 cameras, scene units):
+
+| method | LEGO | GT centre inside | chair |
+|---|---|---|---|
+| rotations fixed (exact) | 0.28 | 27 / 29 | |
+| +-2 deg, linearised (known_rotation.py --rot) | 2.31 | 29 / 29 | 2.47 |
+| +-2 deg, McCormick (mccormick_lp.py, depth 0.5) | 2.02 | 29 / 29 | 2.17 |
+| +-1 deg, McCormick | 1.16 | 29 / 29 | 1.23 |
+
+- +-1 deg is valid for LEGO (max true error 0.61 deg), but that is known from GT only.
+- rot0.001 check run: one LP did not converge (dual residual 0.1); do not use that end.
+- SLUE (order 2, COLMAP points, eps 3): PRELIMINARY. GT pose inside 5 / 28, 30.png solver failure, every camera "optimal_inaccurate" (feasible-pose check passed, max 0.79). The true pose fits all windows for only 1 / 29 cameras, because SLUE treats COLMAP's points as exact. Centre width 0.29.
+- Output: out_lego_spiral30/mccormick/, out_lego_spiral30/slue/.
