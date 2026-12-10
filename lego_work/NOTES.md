@@ -124,7 +124,7 @@
 - Next: known_rotation.py (fixed R, then --rot) with --point-ranges 500 on HiPerGator -> point sets for the 3D outline plot; then rotation_bounds.py --rho0 2.0 and mccormick_bnb.py (bilinear terms).
 
 ## 3D point sets on lego_spiral30 (2026-12-10)
-- Run: run_sets_lego_spiral30.sh, on the laptop (no HiPerGator). Same settings as Ariyan's chair: mult, eps 3, 500 random points (seed 0), rho0 2.0. About 28 min in total.
+- Run: run_sets_lego_spiral30.sh, on the laptop (no HiPerGator). Same settings as Ariyan's chair: mult, eps 3, 500 random points (seed 0), rho0 2.0. About 18 min of compute.
 - Solver: plain HiGHS needed ~15 s per LP here (3172 + 3346 LPs), so fast_ranges.py solves the same LPs with schur_lp.py (interior point that eliminates the points; ~1 s per LP) and writes them into known_rotation.py's checkpoint. LPs it did not finish (36 fixed, 10 rot) were solved by HiGHS. Check against HiGHS: 294 fixed-R LPs, max difference 3.7e-8; 30 random +-2 deg LPs, 1.8e-8 (gauge units). The json's "solver" field still says highs-ipm.
 - 1 gauge unit = 1.3402 scene units (gauge: 16.png origin, 14.png scale). All sizes below in scene units.
 
@@ -141,7 +141,7 @@
 - Depth-map GT misses: the depth-map point is 0.12-6.4 from the triangulated one for all 26 (median over all points 0.008), so the depth lookup or the match is off there; 23 of 26 are 2- or 3-view points.
 - 2-view points are the weak ones: one +-2 deg box has a diagonal above 1000 (practically unbounded).
 - rotation_bounds.py did not shrink the +-2 deg box for any camera (theta stays 3.464 deg), so the assumed box sets the size, as on the chair.
-- Joint 3D sets (60 of the 500 points, fixed R, 42 directions; a few directions missing): inner hull / box volume median 0.21, so boxes overstate the sets about 5x.
+- Joint 3D sets (60 of the 500 points, fixed R, 42 directions; 35 of 2520 directions missing): inner hull / box volume median 0.21, outer polytope / box 0.48, so the true set fills between about a fifth and a half of its box.
 - Figures: figures/lego_points_sets_3d.png (poster style; 5 points at the 10/30/50/70/90% size quantiles), lego_points_overview.png, lego_points_sizes.png. Table: out_lego_spiral30/points_summary.md.
 
 ## Ariyan's new methods on lego_spiral30 (2026-12-10; code from origin/main a11ec1e, run from a scratch copy)
