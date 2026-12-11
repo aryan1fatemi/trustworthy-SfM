@@ -1,0 +1,140 @@
+{
+ "lego": {
+  "Rotations fixed (exact LP)": {
+   "width": 0.28413059663497614,
+   "centre": 27,
+   "n": 29,
+   "rotation": null
+  },
+  "\u00b12\u00b0 linearised LP": {
+   "width": 2.3131054759741057,
+   "centre": 29,
+   "n": 29,
+   "rotation": 29
+  },
+  "\u00b12\u00b0 McCormick": {
+   "width": 2.0196092990951198,
+   "centre": 29,
+   "n": 29,
+   "rotation": 29
+  },
+  "\u00b11\u00b0 McCormick": {
+   "width": 1.1605887674753204,
+   "centre": 29,
+   "n": 29,
+   "rotation": 29
+  },
+  "SLUE (points exact)": {
+   "width": 0.29470608536426396,
+   "centre": 28,
+   "n": 28,
+   "rotation": null
+  },
+  "RAIM, as in the paper (points exact)": {
+   "width": 0.012579001896044823,
+   "centre": 3,
+   "n": 29,
+   "rotation": 2
+  },
+  "RAIM, joint (our extension)": {
+   "width": 0.15226336505146681,
+   "centre": 29,
+   "n": 29,
+   "rotation": 29
+  },
+  "pnp_relaxed_max_err_over_pl": 9.808668151173453,
+  "pnp_strict_max_err_over_pl": 5.183585826990578,
+  "joint_relaxed_max_err_over_pl": 0.9482459008045827,
+  "joint_strict_max_err_over_pl": 0.7593319583848318,
+  "points rotations fixed": {
+   "diag": 0.4129649708531674,
+   "tri": 500,
+   "depth": 463,
+   "n_depth": 489,
+   "infinite": 0
+  },
+  "points \u00b12\u00b0 linearised": {
+   "diag": 5.251566452606238,
+   "tri": 500,
+   "depth": 486,
+   "n_depth": 489,
+   "infinite": 0
+  },
+  "points RAIM joint": {
+   "diag": 0.8340897751059209,
+   "tri": 500,
+   "depth": 485,
+   "n_depth": 489,
+   "infinite": 75
+  }
+ },
+ "chair": {
+  "Rotations fixed (exact LP)": {
+   "width": 0.2354416983269188,
+   "centre": 28,
+   "n": 29,
+   "rotation": null
+  },
+  "\u00b12\u00b0 linearised LP": {
+   "width": 2.4664807494406427,
+   "centre": 29,
+   "n": 29,
+   "rotation": 29
+  },
+  "\u00b12\u00b0 McCormick": {
+   "width": 2.173965840506412,
+   "centre": 29,
+   "n": 29,
+   "rotation": 29
+  },
+  "\u00b11\u00b0 McCormick": {
+   "width": 1.2289099195429625,
+   "centre": 29,
+   "n": 29,
+   "rotation": 29
+  },
+  "SLUE (points exact)": {
+   "width": 0.23873860254439166,
+   "centre": 27,
+   "n": 27,
+   "rotation": null
+  },
+  "RAIM, as in the paper (points exact)": {
+   "width": 0.012351009635396983,
+   "centre": 2,
+   "n": 29,
+   "rotation": 0
+  },
+  "RAIM, joint (our extension)": {
+   "width": 0.06286148393282787,
+   "centre": 26,
+   "n": 29,
+   "rotation": 10
+  },
+  "pnp_relaxed_max_err_over_pl": 14.438233885177933,
+  "pnp_strict_max_err_over_pl": 5.826857543845665,
+  "joint_relaxed_max_err_over_pl": 1.785407416421435,
+  "joint_strict_max_err_over_pl": 1.4302167969322994,
+  "points rotations fixed": {
+   "diag": 0.41290215010687625,
+   "tri": 500,
+   "depth": 471,
+   "n_depth": 488,
+   "infinite": 0
+  },
+  "points \u00b12\u00b0 linearised": {
+   "diag": 4.435083113235135,
+   "tri": 500,
+   "depth": 482,
+   "n_depth": 488,
+   "infinite": 0
+  },
+  "points RAIM joint": {
+   "diag": 0.9112255560346021,
+   "tri": 500,
+   "depth": 487,
+   "n_depth": 488,
+   "infinite": 115
+  }
+ }
+}

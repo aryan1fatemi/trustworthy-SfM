@@ -1,0 +1,145 @@
+=== 1. rotations fixed at COLMAP's (Thu Dec 10 15:28:02 EST 2026) ===
+60585 rows, 9552 unknowns; 333 LPs on 11 processes
+  300 / 333 (26s), unfinished 6
+done: 333 LPs in 35s (mean 1.04s per LP); unfinished 39
+check against HiGHS: 294 LPs solved by both, largest difference 3.7e-08
+30 cameras, 3155 points, 60585 rows, 9552 unknowns, 354165 nonzeros (built in 1s)
+feasibility: min violation 0.00e+00 (Optimization terminated successfully. (HiGHS Status 7: Optimal)), 3.9s; COLMAP's solution violates by -2.31e-03
+3172 range LPs (3136 already in lego_spiral30_COLMAP_results_fixedK_known_rotation_30cams_mult_eps3.ranges.jsonl) on 11 process(es)
+  1 / 36 range LPs (15s)
+  2 / 36 range LPs (16s)
+  3 / 36 range LPs (17s)
+  4 / 36 range LPs (18s)
+  5 / 36 range LPs (19s)
+  6 / 36 range LPs (19s)
+  7 / 36 range LPs (19s)
+  8 / 36 range LPs (21s)
+  9 / 36 range LPs (21s)
+  10 / 36 range LPs (22s)
+  11 / 36 range LPs (22s)
+  12 / 36 range LPs (28s)
+  13 / 36 range LPs (29s)
+  14 / 36 range LPs (30s)
+  15 / 36 range LPs (31s)
+  16 / 36 range LPs (31s)
+  17 / 36 range LPs (32s)
+  18 / 36 range LPs (33s)
+  19 / 36 range LPs (34s)
+  20 / 36 range LPs (38s)
+  21 / 36 range LPs (39s)
+  22 / 36 range LPs (39s)
+  23 / 36 range LPs (40s)
+  24 / 36 range LPs (41s)
+  25 / 36 range LPs (42s)
+  26 / 36 range LPs (42s)
+  27 / 36 range LPs (43s)
+  28 / 36 range LPs (43s)
+  29 / 36 range LPs (43s)
+  30 / 36 range LPs (44s)
+  31 / 36 range LPs (47s)
+  32 / 36 range LPs (47s)
+  33 / 36 range LPs (48s)
+  34 / 36 range LPs (49s)
+  35 / 36 range LPs (49s)
+  36 / 36 range LPs (51s)
+  14.png         centre size [0.     0.0188 0.1342]  (COLMAP inside: True; GT inside: False)
+  15.png         centre size [0.0317 0.0228 0.1131]  (COLMAP inside: True; GT inside: True)
+  17.png         centre size [0.0467 0.0255 0.1125]  (COLMAP inside: True; GT inside: False)
+  18.png         centre size [0.0768 0.0356 0.1343]  (COLMAP inside: True; GT inside: True)
+  19.png         centre size [0.1108 0.0537 0.132 ]  (COLMAP inside: True; GT inside: True)
+  20.png         centre size [0.1333 0.0722 0.118 ]  (COLMAP inside: True; GT inside: True)
+  21.png         centre size [0.1468 0.0948 0.1202]  (COLMAP inside: True; GT inside: True)
+  13.png         centre size [0.0727 0.0243 0.1438]  (COLMAP inside: True; GT inside: True)
+  12.png         centre size [0.0904 0.0256 0.1411]  (COLMAP inside: True; GT inside: True)
+  22.png         centre size [0.1689 0.1328 0.1327]  (COLMAP inside: True; GT inside: True)
+  23.png         centre size [0.1877 0.1873 0.1336]  (COLMAP inside: True; GT inside: True)
+  11.png         centre size [0.1356 0.0408 0.1648]  (COLMAP inside: True; GT inside: True)
+  24.png         centre size [0.1814 0.212  0.1393]  (COLMAP inside: True; GT inside: True)
+  10.png         centre size [0.1744 0.0663 0.162 ]  (COLMAP inside: True; GT inside: True)
+  25.png         centre size [0.1814 0.2423 0.1547]  (COLMAP inside: True; GT inside: True)
+  26.png         centre size [0.1468 0.258  0.1488]  (COLMAP inside: True; GT inside: True)
+  27.png         centre size [0.1187 0.2742 0.1552]  (COLMAP inside: True; GT inside: True)
+  28.png         centre size [0.0906 0.2757 0.1577]  (COLMAP inside: True; GT inside: True)
+  29.png         centre size [0.0632 0.2785 0.1602]  (COLMAP inside: True; GT inside: True)
+  30.png         centre size [0.0588 0.3657 0.1612]  (COLMAP inside: True; GT inside: True)
+  9.png          centre size [0.2015 0.1007 0.156 ]  (COLMAP inside: True; GT inside: True)
+  8.png          centre size [0.2248 0.1321 0.1664]  (COLMAP inside: True; GT inside: True)
+  7.png          centre size [0.2686 0.1922 0.1727]  (COLMAP inside: True; GT inside: True)
+  6.png          centre size [0.2583 0.261  0.2033]  (COLMAP inside: True; GT inside: True)
+  5.png          centre size [0.2317 0.3187 0.2621]  (COLMAP inside: True; GT inside: True)
+  4.png          centre size [0.1562 0.3307 0.2974]  (COLMAP inside: True; GT inside: True)
+  3.png          centre size [0.0915 0.3808 0.3569]  (COLMAP inside: True; GT inside: True)
+  2.png          centre size [0.0941 0.4556 0.4302]  (COLMAP inside: True; GT inside: True)
+  1.png          centre size [0.194  0.4681 0.4572]  (COLMAP inside: True; GT inside: True)
+points: 500 with ranges (0 unsolved); box diagonal median 0.3081; COLMAP error median 0.0177; GT inside 463 / 489
+-> /Users/satyabrata557/Ruchkin's lab work/trustworthy-SfM/lego_work/out_lego_spiral30/fixedR/lego_spiral30_COLMAP_results_fixedK_known_rotation_30cams.json  (56s)
+=== 2. rotation bounds, rho0 = 2.0 deg (Thu Dec 10 15:29:35 EST 2026) ===
+30 cameras, 3155 landmarks, 12079 (camera, landmark) pairs; start |delta| <= 2.00 deg
+round 1 stage 1: 3155 landmark boxes in 5s; bounded 3155 (median |X - X_hat| bound 1.519), infeasible 0
+round 1 stage 2: 29 cameras in 6s; |delta| bound median 3.464, 90% 3.464, max 3.464 deg; true delta inside 29 / 29 (true error median 0.392 deg)
+round 2 stage 1: 3155 landmark boxes in 5s; bounded 3155 (median |X - X_hat| bound 2.019), infeasible 0
+round 2 stage 2: 29 cameras in 6s; |delta| bound median 3.464, 90% 3.464, max 3.464 deg; true delta inside 29 / 29 (true error median 0.392 deg)
+round 3 stage 1: 3155 landmark boxes in 5s; bounded 3155 (median |X - X_hat| bound 2.189), infeasible 0
+round 3 stage 2: 29 cameras in 6s; |delta| bound median 3.464, 90% 3.464, max 3.464 deg; true delta inside 29 / 29 (true error median 0.392 deg)
+-> /Users/satyabrata557/Ruchkin's lab work/trustworthy-SfM/lego_work/out_lego_spiral30/rot/lego_spiral30_COLMAP_results_fixedK_rotation_bounds.json (35s)
+=== 3. rotations unknown inside the boxes (Thu Dec 10 15:30:10 EST 2026) ===
+60585 rows, 9639 unknowns; 3346 LPs on 11 processes
+  300 / 3346 (40s), unfinished 0
+  600 / 3346 (77s), unfinished 1
+  900 / 3346 (111s), unfinished 1
+  1200 / 3346 (150s), unfinished 1
+  1500 / 3346 (186s), unfinished 2
+  1800 / 3346 (227s), unfinished 2
+  2100 / 3346 (269s), unfinished 2
+  2400 / 3346 (322s), unfinished 6
+  2700 / 3346 (371s), unfinished 8
+  3000 / 3346 (421s), unfinished 10
+  3300 / 3346 (455s), unfinished 10
+done: 3346 LPs in 456s (mean 1.48s per LP); unfinished 10
+rotation model: |delta| median 3.464 deg, max 3.464 deg (from /Users/satyabrata557/Ruchkin's lab work/trustworthy-SfM/lego_work/out_lego_spiral30/rot/lego_spiral30_COLMAP_results_fixedK_rotation_bounds.json)
+30 cameras, 3155 points, 60585 rows, 9639 unknowns, 526575 nonzeros (built in 2s)
+feasibility: min violation 0.00e+00 (Optimization terminated successfully. (HiGHS Status 7: Optimal)), 5.6s; COLMAP's solution violates by -2.51e-03
+3346 range LPs (3336 already in lego_spiral30_COLMAP_results_fixedK_known_rotation_30cams_mult_eps3_rot.ranges.jsonl) on 11 process(es)
+  1 / 10 range LPs (18s)
+  2 / 10 range LPs (18s)
+  3 / 10 range LPs (18s)
+  4 / 10 range LPs (19s)
+  5 / 10 range LPs (19s)
+  6 / 10 range LPs (19s)
+  7 / 10 range LPs (19s)
+  8 / 10 range LPs (20s)
+  9 / 10 range LPs (20s)
+  10 / 10 range LPs (21s)
+  14.png         centre size [0.     0.3004 0.7289]  (COLMAP inside: True; GT inside: True)
+  15.png         centre size [0.4708 0.2651 0.6513]  (COLMAP inside: True; GT inside: True)
+  17.png         centre size [0.5817 0.3458 0.6453]  (COLMAP inside: True; GT inside: True)
+  18.png         centre size [0.8539 0.5068 0.7712]  (COLMAP inside: True; GT inside: True)
+  19.png         centre size [1.0982 0.6746 0.8429]  (COLMAP inside: True; GT inside: True)
+  20.png         centre size [1.2171 0.82   0.8648]  (COLMAP inside: True; GT inside: True)
+  21.png         centre size [1.3736 1.0268 0.9529]  (COLMAP inside: True; GT inside: True)
+  13.png         centre size [0.8863 0.3754 0.951 ]  (COLMAP inside: True; GT inside: True)
+  12.png         centre size [1.091  0.4338 1.0052]  (COLMAP inside: True; GT inside: True)
+  22.png         centre size [1.4854 1.271  1.074 ]  (COLMAP inside: True; GT inside: True)
+  23.png         centre size [1.5741 1.583  1.2456]  (COLMAP inside: True; GT inside: True)
+  11.png         centre size [1.4304 0.5307 1.1931]  (COLMAP inside: True; GT inside: True)
+  24.png         centre size [1.4912 1.7259 1.3229]  (COLMAP inside: True; GT inside: True)
+  10.png         centre size [1.503  0.6879 1.1691]  (COLMAP inside: True; GT inside: True)
+  25.png         centre size [1.6588 2.1285 1.5561]  (COLMAP inside: True; GT inside: True)
+  26.png         centre size [1.3125 1.91   1.5773]  (COLMAP inside: True; GT inside: True)
+  27.png         centre size [1.1418 1.9599 1.6216]  (COLMAP inside: True; GT inside: True)
+  28.png         centre size [0.9357 1.9804 1.645 ]  (COLMAP inside: True; GT inside: True)
+  29.png         centre size [0.7108 2.076  1.6557]  (COLMAP inside: True; GT inside: True)
+  30.png         centre size [0.6506 2.9707 1.7792]  (COLMAP inside: True; GT inside: True)
+  9.png          centre size [1.6816 0.9957 1.363 ]  (COLMAP inside: True; GT inside: True)
+  8.png          centre size [2.0404 1.3012 1.7401]  (COLMAP inside: True; GT inside: True)
+  7.png          centre size [3.0299 2.2961 2.0437]  (COLMAP inside: True; GT inside: True)
+  6.png          centre size [2.72   2.8599 2.1964]  (COLMAP inside: True; GT inside: True)
+  5.png          centre size [2.7374 3.4766 2.7948]  (COLMAP inside: True; GT inside: True)
+  4.png          centre size [1.9756 3.7531 3.169 ]  (COLMAP inside: True; GT inside: True)
+  3.png          centre size [1.3187 4.2209 3.8793]  (COLMAP inside: True; GT inside: True)
+  2.png          centre size [1.3325 5.4247 4.9528]  (COLMAP inside: True; GT inside: True)
+  1.png          centre size [2.3508 5.521  5.3337]  (COLMAP inside: True; GT inside: True)
+rotations: true delta inside its range for 29 / 29 cameras
+points: 500 with ranges (0 unsolved); box diagonal median 3.9184; COLMAP error median 0.0177; GT inside 486 / 489
+-> /Users/satyabrata557/Ruchkin's lab work/trustworthy-SfM/lego_work/out_lego_spiral30/rot/lego_spiral30_COLMAP_results_fixedK_known_rotation_30cams_rot.json  (29s)
+finished: Thu Dec 10 15:38:18 EST 2026

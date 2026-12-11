@@ -1,0 +1,22 @@
+{
+ "lego": {
+  "detections": 12117,
+  "outside_at_least_squares_point": 3,
+  "tracks": 3155,
+  "tracks_no_point_fits": 1,
+  "depth_ratio": [
+   0.9872206742316824,
+   1.0266973567523148
+  ]
+ },
+ "chair": {
+  "detections": 20825,
+  "outside_at_least_squares_point": 12,
+  "tracks": 5254,
+  "tracks_no_point_fits": 2,
+  "depth_ratio": [
+   0.9826174988800778,
+   1.004446395365143
+  ]
+ }
+}

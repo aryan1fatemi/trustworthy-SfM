@@ -1,0 +1,74 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage{graphicx,booktabs,caption,enumitem,microtype,amsmath,tabularx}
+\usepackage[colorlinks,linkcolor=black,urlcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlist{itemsep=1pt,topsep=0pt}\usepackage[compact]{titlesec}\titlespacing*{\section}{0pt}{7pt}{3pt}\setlength{\textfloatsep}{8pt}\setlength{\intextsep}{6pt}
+\captionsetup{font=small,labelfont=bf}\renewcommand{\arraystretch}{1.12}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}\newcommand{\degr}{^\circ}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\title{\vspace{-3.5em}\Large\textbf{RAIM or the McCormick LP: a head-to-head on LEGO and the chair}}
+\author{\normalsize Satyabrata\quad$\cdot$\quad December 10, 2026}\date{}
+\begin{document}\maketitle\vspace{-3.5em}
+
+\section*{Answer}
+\textbf{The McCormick LP is the better choice for our data.} With a $\pm1\degr$ rotation bound it contains the true centre and rotation of all 29 cameras on both scenes. RAIM as published misses 27 of 29 cameras on LEGO and all 29 on the chair. Our joint extension of RAIM misses none on LEGO but 20 of 29 on the chair. RAIM's one clear advantage is size: its sets are much narrower.
+
+\section*{Results}
+\begin{table}[h!]\centering\small
+\begin{tabular}{lcccccc}\toprule
+& \multicolumn{3}{c}{LEGO} & \multicolumn{3}{c}{Chair}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+& RAIM & RAIM & LP & RAIM & RAIM & LP\\
+& (paper) & (joint) & $\pm1\degr$ & (paper) & (joint) & $\pm1\degr$\\\midrule
+Cameras whose true centre is outside & 26 & 0 & \textbf{0} & 27 & 3 & \textbf{0}\\
+Cameras whose true rotation is outside & 27 & 0 & \textbf{0} & 29 & 19 & \textbf{0}\\
+Cameras missed in either & 27 & 0 & \textbf{0} & 29 & 20 & \textbf{0}\\\midrule
+Worst centre error / bound & 8.35 & 0.66 & 0.16 & 14.44 & 1.62 & 0.23\\
+Worst rotation error / bound & 9.81 & 0.95 & 0.56 & 10.07 & 1.79 & 0.56\\\midrule
+Width of the centre box (median) & 0.013 & 0.152 & 1.161 & 0.012 & 0.063 & 1.229\\\bottomrule
+\end{tabular}
+\caption{29 cameras per scene. ``Error / bound'' is the true error divided by the distance from COLMAP's estimate to the edge of the set; above 1 is a miss. Width is the widest side, in scene units (cameras are 4.03 from the object). Ground truth is used for evaluation only.}
+\end{table}
+
+\begin{figure}[h!]\centering
+\includegraphics[width=\textwidth]{figures/raim_vs_lp.png}
+\caption{Every camera, same test for each method. Left and middle: error / bound for centre and rotation. Right: set width. The LP (blue) never enters the shaded region; joint RAIM (orange) does on the chair.}
+\end{figure}
+
+\section*{Where RAIM is worse, and why}
+\begin{enumerate}
+\item \textbf{It treats estimated points as known (paper's version).} RAIM was designed for runway corners with surveyed positions. Our 3D points come from COLMAP and have errors of their own, which the method ignores. The LP keeps every point unknown.
+\item \textbf{It expects Gaussian noise.} Our residuals have heavy tails: 108 (LEGO) and 278 (chair) lie beyond 4 standard deviations, where 2 to 3 are expected. The true camera errors are typically 2.3 and 3.2 predicted standard deviations, instead of 0.67. The LP assumes no distribution, only that each detection lies within its pixel window.
+\item \textbf{It covers one wrong detection at a time.} We have 12{,}117 (LEGO) and 20{,}825 (chair) detections, and 0.27\% and 0.45\% of them are more than 3 px off. With the paper's own settings RAIM reports ``unavailable'' for every camera. The results above need a failure rate of $10^{-6}$ per detection, which is far too optimistic. The LP allows any number of poor detections, as long as each stays within its window.
+\end{enumerate}
+
+\section*{Where RAIM is better}
+\begin{itemize}
+\item \textbf{Narrower sets.} Joint RAIM is about 8 times (LEGO) and 20 times (chair) narrower than the LP. The LP uses only a small part of its centre box (at most 23\%), so it is conservative.
+\item \textbf{Speed.} Joint RAIM took 7 s on LEGO. The LP took 217 s on the same laptop with 11 processes.
+\item \textbf{A stated risk level.} RAIM gives a probability for each bound; the LP gives a yes/no statement that depends on its assumptions.
+\end{itemize}
+
+\section*{What each method asks us to believe}
+\begin{table}[h!]\centering\small
+\begin{tabularx}{\textwidth}{lYY}\toprule
+& RAIM & McCormick LP $\pm1\degr$\\\midrule
+Assumes & Gaussian noise, at most one faulty detection; the paper's version also exact 3D points & Each detection within $\max(3,1.5r)$ px, rotation error within $\pm1\degr$ per axis, depth within $\pm50\%$ of COLMAP's\\
+True on our data? & No: heavy tails and many detections over 3 px & Rotation: yes (largest true error $0.61\degr$ LEGO, $0.71\degr$ chair). Depth: yes (within 3\%). Windows: almost. At the true cameras, 1 of 3{,}155 LEGO points and 2 of 5{,}254 chair points cannot meet all their windows\\
+If it fails & Bound too small, and nothing warns us here: the noise level is fitted to the residuals being tested & Bound may miss the truth, also without warning\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Limits of this comparison}
+\begin{itemize}
+\item \textbf{The LP's guarantee is not strict on this data.} Because of the 1 and 2 points above, the exact truth violates a few windows. The sets still contain every true camera, but that is an observed result, not a proof. Slightly wider windows should fix it, but this has not been run.
+\item The LP's $\pm1\degr$ is a choice. We know it holds only because we have ground truth. Calibrating it on more scenes is the most important open step.
+\item Two scenes, one run each. RAIM settings: integrity risk $10^{-3}$, false-alarm risk $10^{-3}$, failure rate $10^{-6}$. A stricter setting ($10^{-5}$, $10^{-5}$, $10^{-7}$) lowers the chair misses of joint RAIM to 1 centre and 2 rotations, but still does not remove them.
+\item The joint version is our extension, not the paper's method. Its failure on the chair is not a failure of the paper on its own runway problem.
+\end{itemize}
+
+\section*{Recommendation}
+Use the McCormick LP as the main method and calibrate its windows and rotation bound on more scenes. Keep RAIM as published as a baseline. Joint RAIM is worth returning to if a calibrated probability is acceptable; it needs a calibrated noise level and support for many faults.
+
+\vspace{2pt}{\small\raggedright Method: Bruvik et al., \emph{Protection Levels for Vision-Based Pose Estimation}, \href{https://arxiv.org/abs/2608.10023}{arXiv 2608.10023}. LP: \code{joint_sets/mccormick_lp.py}. Numbers: \code{RAIM/raim_vs_lp.py}, \code{RAIM/lp_assumptions.py}.\par}
+\end{document}
