@@ -12,6 +12,5 @@ COLMAP reconstructions. Own implementation; nothing outside this folder is chang
 | `raim_vs_lp.py`, `RAIM_vs_LP.pdf` | RAIM against the McCormick LP, camera by camera (2 pages) |
 | `lp_assumptions.py` | evaluation with GT: do the LP's windows and depth range hold at the true cameras? |
 | `results/` | all outputs, `comparison.md` is the summary; `slue_chair_spiral30.json` is Ariyan's `SLUE/slue.py` (order 2) on the chair |
-| `RAIM_report.pdf` | 3-page report |
 
 `geom.py`, `colmap_io.py` are copies from `SLUE/` (origin/main a11ec1e). Requirements: numpy, scipy, matplotlib.
