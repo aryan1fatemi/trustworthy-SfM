@@ -1,0 +1,40 @@
+== rot1_depth50 Thu Dec 10 15:38:20 EST 2026
+30 cameras, 3155 points, 12117 detections, 266574 rows; COLMAP max violation -1.8e-03 (2s)
+  34 / 346 LPs (25s; last 2s, 5 it, gap 2.1e-07, dres 6.6e-08)
+  68 / 346 LPs (51s; last 13s, 28 it, gap 4.8e-08, dres 1.3e-10)
+  102 / 346 LPs (74s; last 17s, 36 it, gap 3.3e-07, dres 2.0e-10)
+  136 / 346 LPs (92s; last 2s, 5 it, gap 3.7e-08, dres 3.8e-08)
+  170 / 346 LPs (110s; last 2s, 5 it, gap 3.7e-08, dres 3.7e-08)
+  204 / 346 LPs (132s; last 2s, 5 it, gap 2.3e-07, dres 1.8e-07)
+  238 / 346 LPs (154s; last 7s, 21 it, gap 3.2e-07, dres 6.3e-11)
+  272 / 346 LPs (176s; last 13s, 34 it, gap 4.4e-08, dres 3.6e-11)
+  306 / 346 LPs (198s; last 1s, 5 it, gap 3.5e-08, dres 3.5e-08)
+  340 / 346 LPs (214s; last 8s, 37 it, gap 6.4e-08, dres 1.6e-10)
+widest axis: median 0.866 max 2.114 (gauge); per-axis median [0.645 0.769 0.657]; GT centre inside 29, rotation 29 / 29; worst gap 9.4e-07, dual residual 9.8e-07; 217s -> /Users/satyabrata557/Ruchkin's lab work/trustworthy-SfM/lego_work/out_lego_spiral30/mccormick/rot1_depth50.json
+== rot0.001_depth50 Thu Dec 10 15:41:57 EST 2026
+30 cameras, 3155 points, 12117 detections, 266574 rows; COLMAP max violation -5.5e-06 (2s)
+  34 / 346 LPs (18s; last 8s, 32 it, gap 3.3e-07, dres 4.7e-11)
+  68 / 346 LPs (29s; last 7s, 29 it, gap 8.1e-07, dres 3.6e-10)
+  102 / 346 LPs (40s; last 2s, 6 it, gap 1.1e-08, dres 1.3e-09)
+  136 / 346 LPs (52s; last 8s, 29 it, gap 3.6e-07, dres 6.4e-10)
+  170 / 346 LPs (64s; last 1s, 6 it, gap 1.2e-08, dres 1.4e-09)
+  204 / 346 LPs (80s; last 1s, 6 it, gap 1.1e-08, dres 1.3e-09)
+  238 / 346 LPs (92s; last 2s, 6 it, gap 1.2e-08, dres 1.4e-09)
+  272 / 346 LPs (106s; last 8s, 32 it, gap 2.9e-07, dres 1.7e-11)
+  306 / 346 LPs (120s; last 7s, 30 it, gap 5.8e-08, dres 9.5e-11)
+  340 / 346 LPs (135s; last 7s, 28 it, gap 2.7e-07, dres 7.3e-10)
+widest axis: median 0.213 max 0.470 (gauge); per-axis median [0.136 0.143 0.156]; GT centre inside 27, rotation 0 / 29; worst gap 1.1e-06, dual residual 1.0e-01; 137s -> /Users/satyabrata557/Ruchkin's lab work/trustworthy-SfM/lego_work/out_lego_spiral30/mccormick/rot0.001_depth50.json
+== rot2_depth50 Thu Dec 10 15:44:14 EST 2026
+30 cameras, 3155 points, 12117 detections, 266574 rows; COLMAP max violation -1.8e-03 (2s)
+  34 / 346 LPs (21s; last 1s, 5 it, gap 4.3e-07, dres 4.3e-07)
+  68 / 346 LPs (38s; last 9s, 36 it, gap 1.1e-07, dres 3.9e-11)
+  102 / 346 LPs (54s; last 7s, 30 it, gap 6.5e-07, dres 2.3e-11)
+  136 / 346 LPs (69s; last 2s, 5 it, gap 1.9e-08, dres 6.3e-09)
+  170 / 346 LPs (86s; last 2s, 5 it, gap 1.5e-08, dres 7.6e-09)
+  204 / 346 LPs (102s; last 1s, 5 it, gap 4.4e-07, dres 5.0e-07)
+  238 / 346 LPs (118s; last 1s, 5 it, gap 1.8e-07, dres 8.2e-08)
+  272 / 346 LPs (135s; last 12s, 37 it, gap 4.2e-07, dres 3.2e-11)
+  306 / 346 LPs (159s; last 9s, 34 it, gap 1.3e-08, dres 2.8e-11)
+  340 / 346 LPs (184s; last 13s, 36 it, gap 2.6e-07, dres 1.0e-10)
+widest axis: median 1.507 max 3.338 (gauge); per-axis median [1.178 1.351 1.213]; GT centre inside 29, rotation 29 / 29; worst gap 9.5e-07, dual residual 8.0e-07; 188s -> /Users/satyabrata557/Ruchkin's lab work/trustworthy-SfM/lego_work/out_lego_spiral30/mccormick/rot2_depth50.json
+finished

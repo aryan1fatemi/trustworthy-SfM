@@ -1,0 +1,33 @@
+29 cameras, colmap points, order 2, eps 3 px (mult); detections per camera: median 362
+true pose fits all its windows (the method's assumption): 1 / 29 cameras
+  14.png   optimal_inaccurate | centre width 0.220 | max angle 2.091 deg | GT inside True | feasible poses max 0.69 | 16 s
+  15.png   optimal_inaccurate | centre width 0.215 | max angle 2.046 deg | GT inside True | feasible poses max 0.70 | 16 s
+  17.png   optimal_inaccurate | centre width 0.281 | max angle 2.861 deg | GT inside True | feasible poses max 0.71 | 17 s
+  18.png   optimal_inaccurate | centre width 0.321 | max angle 3.012 deg | GT inside True | feasible poses max 0.69 | 15 s
+  19.png   optimal_inaccurate | centre width 0.302 | max angle 2.905 deg | GT inside True | feasible poses max 0.67 | 18 s
+  20.png   optimal_inaccurate | centre width 0.302 | max angle 2.938 deg | GT inside False | feasible poses max 0.66 | 17 s
+  21.png   optimal_inaccurate | centre width 0.226 | max angle 2.287 deg | GT inside False | feasible poses max 0.67 | 19 s
+  13.png   optimal_inaccurate | centre width 0.204 | max angle 2.034 deg | GT inside False | feasible poses max 0.70 | 16 s
+  12.png   optimal_inaccurate | centre width 0.160 | max angle 1.716 deg | GT inside False | feasible poses max 0.71 | 18 s
+  23.png   optimal_inaccurate | centre width 0.183 | max angle 1.840 deg | GT inside False | feasible poses max 0.60 | 11 s
+  22.png   optimal_inaccurate | centre width 0.240 | max angle 2.527 deg | GT inside False | feasible poses max 0.68 | 14 s
+  11.png   optimal_inaccurate | centre width 0.135 | max angle 1.653 deg | GT inside False | feasible poses max 0.71 | 13 s
+  24.png   optimal_inaccurate | centre width 0.173 | max angle 1.756 deg | GT inside False | feasible poses max 0.68 | 12 s
+  10.png   optimal_inaccurate | centre width 0.130 | max angle 1.557 deg | GT inside False | feasible poses max 0.77 | 10 s
+  25.png   optimal_inaccurate | centre width 0.228 | max angle 2.288 deg | GT inside False | feasible poses max 0.59 | 11 s
+  26.png   optimal_inaccurate | centre width 0.254 | max angle 2.395 deg | GT inside False | feasible poses max 0.73 | 13 s
+  28.png   optimal_inaccurate | centre width 0.291 | max angle 2.750 deg | GT inside False | feasible poses max 0.64 | 11 s
+  27.png   optimal_inaccurate | centre width 0.264 | max angle 2.477 deg | GT inside False | feasible poses max 0.67 | 14 s
+  30.png   solver error: Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information. | centre width - | max angle - deg | GT inside - | feasible poses max - | 10 s
+  29.png   optimal_inaccurate | centre width 0.277 | max angle 2.737 deg | GT inside False | feasible poses max 0.75 | 14 s
+  9.png    optimal_inaccurate | centre width 0.130 | max angle 1.329 deg | GT inside False | feasible poses max 0.69 | 13 s
+  8.png    optimal_inaccurate | centre width 0.140 | max angle 1.607 deg | GT inside False | feasible poses max 0.77 | 12 s
+  7.png    optimal_inaccurate | centre width 0.150 | max angle 1.758 deg | GT inside False | feasible poses max 0.75 | 14 s
+  6.png    optimal_inaccurate | centre width 0.154 | max angle 1.708 deg | GT inside False | feasible poses max 0.70 | 15 s
+  5.png    optimal_inaccurate | centre width 0.186 | max angle 1.922 deg | GT inside False | feasible poses max 0.72 | 15 s
+  4.png    optimal_inaccurate | centre width 0.149 | max angle 1.646 deg | GT inside False | feasible poses max 0.79 | 15 s
+  3.png    optimal_inaccurate | centre width 0.219 | max angle 2.331 deg | GT inside False | feasible poses max 0.69 | 13 s
+  2.png    optimal_inaccurate | centre width 0.236 | max angle 2.611 deg | GT inside False | feasible poses max 0.76 | 14 s
+  1.png    optimal_inaccurate | centre width 0.401 | max angle 4.061 deg | GT inside False | feasible poses max 0.69 | 11 s
+solved 28 / 29; centre width (widest axis) median 0.220 max 0.401 gauge; max angle median 2.19 deg; 6D volume median 8.58e-11; GT pose inside 5 / 28; DO NOT TRUST: ['14.png', '15.png', '17.png', '18.png', '19.png', '20.png', '21.png', '13.png', '12.png', '23.png', '22.png', '11.png', '24.png', '10.png', '25.png', '26.png', '28.png', '27.png', '29.png', '9.png', '8.png', '7.png', '6.png', '5.png', '4.png', '3.png', '2.png', '1.png']
+-> /Users/satyabrata557/Ruchkin's lab work/trustworthy-SfM/lego_work/lego_spiral30/../out_lego_spiral30/slue/colmap_order2.json (145s)

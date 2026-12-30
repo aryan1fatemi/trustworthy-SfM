@@ -1,0 +1,103 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.8in]{geometry}
+\usepackage{graphicx,booktabs,caption,enumitem,microtype,xcolor,amsmath}
+\usepackage[colorlinks,linkcolor=black,urlcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlist{itemsep=2pt,topsep=2pt}
+\captionsetup{font=small,labelfont=bf}\renewcommand{\arraystretch}{1.12}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\degr}{^\circ}
+\graphicspath{{../figures/}}
+\title{\vspace{-3.5em}\Large\textbf{LEGO spiral 30: uncertainty sets of 3D points and cameras}}
+\author{\normalsize Satyabrata\quad$\cdot$\quad December 10, 2026}\date{}
+\begin{document}\maketitle\vspace{-3.5em}
+
+\section*{Summary}
+\begin{itemize}
+\item I computed uncertainty sets for 500 random COLMAP points and for all camera centres of the LEGO 30-view spiral, with the same settings as the chair: rotations fixed at COLMAP's, then unknown within $\pm2\degr$.
+\item \textbf{Fixed rotations give small sets that can miss the truth.} The median point box diagonal is 0.41 scene units, but the true centre falls outside its box for 2 of 29 cameras.
+\item \textbf{With $\pm2\degr$, every true centre is inside, but the sets are large.} The median point box diagonal grows to 5.25, about 13 times larger. The object's radius is at most 1.30.
+\item \code{mccormick_lp.py} tightens the camera sets at $\pm2\degr$ (median widest side 2.31 to 2.02), with all 29 true centres still inside.
+\item LEGO behaves like the chair. On both scenes the assumed rotation bound sets the size.
+\end{itemize}
+
+\section*{Setup}
+30 of 30 images registered in one COLMAP model (3.11.1, fixed intrinsics, exhaustive matching): 3{,}155 points and 12{,}117 detections. Windows are $\max(3,\,1.5\,r)$ px (scheme \code{mult}). COLMAP's largest true rotation error is $0.61\degr$, so the $\pm2\degr$ assumption holds here; this is known only from ground truth (GT).
+
+All sizes are in scene units (cameras are 4.03 from the object). The gauge is camera 16 at the origin with camera 14 fixing the scale; 1 gauge unit = 1.3402 scene units. ``Triangulated GT'' is each point's detections triangulated with the true cameras; ``depth-map GT'' is lifted from the rendered depth.
+
+\section*{Results: 3D points and camera centres}
+\begin{table}[h!]\centering\small
+\begin{tabular}{lcccc}\toprule
+& \multicolumn{2}{c}{Rotations fixed} & \multicolumn{2}{c}{Rotations unknown, $\pm2\degr$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+& LEGO & Chair & LEGO & Chair\\\midrule
+Point box diagonal (median) & 0.413 & 0.413 & 5.25 & 4.44\\
+Triangulated GT inside & 500 / 500 & 500 / 500 & 500 / 500 & 500 / 500\\
+Depth-map GT inside & 463 / 489 & 471 / 488 & 486 / 489 & 482 / 488\\\midrule
+Centre width, all axes (median) & 0.203 & 0.185 & 1.83 & 1.79\\
+Cameras with true centre inside & 27 / 29 & 28 / 29 & 29 / 29 & 29 / 29\\\bottomrule
+\end{tabular}
+\caption{Same linear program and settings on both scenes. Chair values are from \code{set_results/} in the repository.}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Camera misses (fixed rotations):} 14.png and 17.png, each on the $y$ axis only.
+\item \textbf{Depth-map misses:} for all 26 points outside with fixed rotations, the two ground truths are 0.12 to 6.4 apart (the median over all points is 0.008). The depth lookup or the feature match is therefore doubtful for these points. 23 of the 26 are seen by only 2 or 3 cameras.
+\item \textbf{Two-view points are weak:} one $\pm2\degr$ box has a diagonal above 1{,}000, so it is practically unbounded.
+\item \textbf{Rotation bounds:} \code{rotation_bounds.py} did not shrink the $\pm2\degr$ box for any camera.
+\end{itemize}
+
+\begin{figure}[h!]\centering
+\includegraphics[width=\textwidth]{lego_points_sets_3d.png}
+\caption{Sets of five 3D points with rotations fixed, in the style of the poster's camera figure. The points sit at the 10, 30, 50, 70 and 90\% size quantiles of the 60 points with a joint 3D set. Over those 60, the true set fills between 21\% (inner hull) and 48\% (outer polytope) of its box (medians).}
+\end{figure}
+
+\begin{figure}[h!]\centering
+\includegraphics[width=0.82\textwidth]{lego_points_overview.png}
+\caption{COLMAP points with their sets. Left: rotations fixed, 20 randomly chosen points. Right: rotations unknown within $\pm2\degr$, 3 points, zoomed out to fit the boxes.}
+\end{figure}
+\begin{figure}[h!]\centering
+\includegraphics[width=0.9\textwidth]{lego_points_sizes.png}
+\caption{Box sizes of the 500 points (log scale), and how they shrink as more cameras see the point.}
+\end{figure}
+
+\clearpage
+\section*{Results: newer methods on LEGO cameras}
+Code from \code{origin/main} (commit \code{a11ec1e}), unchanged. These runs cover camera centres only; \code{mccormick_lp.py} does not output point ranges.
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{lccc}\toprule
+Method & LEGO width & LEGO true centre inside & Chair width\\\midrule
+Rotations fixed, exact & 0.28 & 27 / 29 & --\\
+$\pm2\degr$, linearised (\code{known_rotation.py} \texttt{-{}-rot}) & 2.31 & 29 / 29 & 2.47\\
+$\pm2\degr$, McCormick (\code{mccormick_lp.py}) & 2.02 & 29 / 29 & 2.17\\
+$\pm1\degr$, McCormick (\code{mccormick_lp.py}) & 1.16 & 29 / 29 & 1.23\\\bottomrule
+\end{tabular}
+\caption{Width of the widest side of each camera-centre box, median over 29 cameras. McCormick runs also assume each depth is within $\pm50\%$ of COLMAP's. In both, the true rotation is inside for 29 / 29 cameras.}
+\end{table}
+
+\textbf{SLUE baseline (preliminary).} Order 2, COLMAP's points, same windows as above. The true pose is inside for 5 of 28 solved cameras; the solver failed on 30.png. SLUE treats COLMAP's points as exact, and the true pose fits all windows for only 1 of 29 cameras, so its assumption does not hold here. CLARABEL returned \code{optimal_inaccurate} for all 28, which the script flags as ``do not trust'', although the feasible-pose check passed (largest value 0.79; must be at most 1).
+
+\section*{How it was solved, and checks}
+\begin{itemize}
+\item HiGHS took about 15 s per linear program on a laptop, with over 6{,}500 to solve. I used a new interior-point solver (\code{schur_lp.py}) that eliminates the points block by block and takes about 1 s each. The linear programs themselves are unchanged.
+\item \textbf{Check against HiGHS:} 294 programs with fixed rotations differ by at most $3.7\times10^{-8}$, and 30 random $\pm2\degr$ programs by at most $1.8\times10^{-8}$ (gauge units). The 46 range programs it did not finish were solved by HiGHS.
+\item \textbf{Known gaps:} 35 of the 2{,}520 directions for the joint 3D sets are missing. A control run of \code{mccormick_lp.py} at $\pm0.001\degr$ matches the fixed-rotation ranges to within 0.0013 gauge units, except for one bound that did not converge (6.png, lower $y$).
+\end{itemize}
+
+\section*{Not done yet}
+\begin{itemize}
+\item \code{mccormick_bnb.py} has not been run on LEGO. On the chair at $\pm2\degr$, its envelope rounds gave a median centre width of 1.53 gauge units, against 1.86 for \code{mccormick_lp.py}, but its branch and bound stopped with an error.
+\item No McCormick sets for 3D points, and no SLUE run with true points.
+\end{itemize}
+
+\section*{Proposed next steps and questions}
+\begin{enumerate}
+\item \textbf{Render and run more 30-view spirals.} The rotation bound drives the set size and $\pm2\degr$ is a guess. \code{cp_rotation.py} can replace it, but needs at least 9 calibration scenes for 90\% confidence. \emph{Which scenes first, and is 90\% the target?}
+\item \textbf{Add point ranges to} \code{mccormick_lp.py}. \emph{Is this worth doing?} On the chair, \code{mccormick_bnb.py} barely changed the point boxes (4.344 to 4.340 gauge units).
+\item \textbf{Branch and bound.} \emph{Should I run} \code{mccormick_bnb.py} \emph{on HiPerGator, or continue with} \code{mccormick_lp.py}\emph{?}
+\end{enumerate}
+
+\sloppy\textbf{Files} (in \code{lego_work/}): \code{NOTES.md}, \code{run_sets_lego_spiral30.sh}, \code{fast_ranges.py}, \code{schur_lp.py}, \code{points_results.py}, \code{out_lego_spiral30/}, \code{figures/lego_points_*.png}.
+\end{document}

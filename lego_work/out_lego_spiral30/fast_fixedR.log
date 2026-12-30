@@ -1,0 +1,16 @@
+60585 rows, 9552 unknowns; 3943 LPs on 10 processes
+  300 / 3943 (29s), unfinished 3
+  600 / 3943 (65s), unfinished 27
+  900 / 3943 (93s), unfinished 31
+  1200 / 3943 (120s), unfinished 34
+  1500 / 3943 (154s), unfinished 39
+  1800 / 3943 (179s), unfinished 49
+  2100 / 3943 (202s), unfinished 51
+  2400 / 3943 (224s), unfinished 53
+  2700 / 3943 (253s), unfinished 54
+  3000 / 3943 (284s), unfinished 56
+  3300 / 3943 (317s), unfinished 61
+  3600 / 3943 (349s), unfinished 64
+  3900 / 3943 (379s), unfinished 72
+done: 3943 LPs in 383s (mean 0.97s per LP); unfinished 74
+check against HiGHS: 294 LPs solved by both, largest difference 3.7e-08
