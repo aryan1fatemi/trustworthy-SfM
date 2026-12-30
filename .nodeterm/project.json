@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "rev": 31,
+  "savedAt": "2026-12-30T22:38:41.780Z",
+  "id": "project-1uzd0p7",
+  "name": "trustworthy-SfM",
+  "color": "#ff9f0a",
+  "viewport": {
+    "x": 623.8180200137647,
+    "y": -32.85956333280393,
+    "zoom": 1
+  },
+  "nodes": [
+    {
+      "id": "term-myakybsv-683e4fe9",
+      "kind": "terminal",
+      "position": {
+        "x": 131.92448868197357,
+        "y": 112.85956333280393
+      },
+      "size": {
+        "width": 1036,
+        "height": 758
+      },
+      "title": "Claude Code",
+      "titleAuto": true,
+      "color": "#d97757",
+      "group": null,
+      "tags": [],
+      "collapsed": false,
+      "cwd": ".",
+      "agentId": "claude",
+      "agentSessionId": "d6961c0f-065c-4e36-8438-dfb97dcee062"
+    },
+    {
+      "id": "term-myal1p03-5520e100",
+      "kind": "terminal",
+      "position": {
+        "x": 1318.5,
+        "y": 208
+      },
+      "size": {
+        "width": 640,
+        "height": 440
+      },
+      "title": "Antigravity",
+      "titleAuto": true,
+      "color": "#00a3a3",
+      "group": null,
+      "tags": [],
+      "collapsed": false,
+      "cwd": ".",
+      "agentId": "antigravity"
+    },
+    {
+      "id": "term-myalj38k-139cb158",
+      "kind": "terminal",
+      "position": {
+        "x": 2103,
+        "y": 184.5
+      },
+      "size": {
+        "width": 640,
+        "height": 440
+      },
+      "title": "Terminal 3",
+      "titleAuto": true,
+      "color": "#ffd60a",
+      "group": null,
+      "tags": [],
+      "collapsed": false,
+      "cwd": "."
+    },
+    {
+      "id": "term-myalnlut-1a1a2216",
+      "kind": "terminal",
+      "position": {
+        "x": 201,
+        "y": 1028.5
+      },
+      "size": {
+        "width": 1417,
+        "height": 727
+      },
+      "title": "Claude Code",
+      "titleAuto": true,
+      "color": "#d97757",
+      "group": null,
+      "tags": [],
+      "collapsed": false,
+      "cwd": ".",
+      "agentId": "claude",
+      "agentSessionId": "a2657b59-6a1f-45ba-a41f-f40c5cc36edf"
+    },
+    {
+      "id": "term-myapv92u-9bbc4925",
+      "kind": "terminal",
+      "position": {
+        "x": -543.8180200137647,
+        "y": 246.81086209660575
+      },
+      "size": {
+        "width": 640,
+        "height": 440
+      },
+      "title": "Terminal 5",
+      "color": "#bf5af2",
+      "group": null,
+      "tags": [],
+      "cwd": "."
+    }
+  ],
+  "bridges": [
+    {
+      "id": "bridge-term-myakybsv-683e4fe9-term-myal1p03-5520e100",
+      "source": "term-myakybsv-683e4fe9",
+      "target": "term-myal1p03-5520e100",
+      "reader": "term-myal1p03-5520e100"
+    }
+  ],
+  "ropes": []
+}
